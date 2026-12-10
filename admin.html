@@ -1,0 +1,3077 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMI LIVE — 관리자 센터</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFFFF;
+      color: #0A0A0A;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .font-num { font-variant-numeric: tabular-nums; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #D4D4D4; border-radius: 9999px; }
+    .chat-surface {
+      background-color: #F4F5F7;
+      background-image: radial-gradient(#E2E4E9 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot { animation: pulseLive 1.6s ease-in-out infinite; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-anim { animation: fadeSlideUp 0.16s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-[#FFFFFF] text-[#0A0A0A] min-h-screen flex flex-col selection:bg-[#0A0A0A] selection:text-white">
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-[80] hidden max-w-sm rounded-2xl bg-[#0A0A0A] text-white px-4 py-3 text-xs sm:text-sm font-bold shadow-2xl border border-white/15 modal-anim">
+    <span id="toastMessage"></span>
+  </div>
+
+  <!-- Quick Customer Inquiry Banner (Chime + Visual Origin + Quick Preview) -->
+  <div id="quickInquiryBanner" class="fixed top-16 right-3 sm:right-6 z-[75] hidden w-[94vw] max-w-md rounded-2xl bg-[#0A0A0A] text-white p-4 shadow-2xl border border-white/15 modal-anim">
+    <div class="flex items-start justify-between gap-3">
+      <div class="min-w-0 space-y-1">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-full bg-white text-[#0A0A0A] text-[10px] font-extrabold">새 고객상담</span>
+          <span id="quickInquirySender" class="text-xs font-extrabold text-white truncate">회원</span>
+        </div>
+        <p id="quickInquiryJpText" class="text-xs text-white/95 line-clamp-2 break-words"></p>
+        <p id="quickInquiryKoText" class="text-[11px] text-white/70 line-clamp-1 break-words"></p>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="openInquiryFromBannerBtn" type="button" class="h-8 px-3 rounded-full bg-white text-[#0A0A0A] text-[11px] font-extrabold cursor-pointer">
+          바로보기
+        </button>
+        <button id="dismissInquiryBannerBtn" type="button" class="w-7 h-7 rounded-full border border-white/25 text-xs font-bold cursor-pointer">
+          ✕
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN LOGIN GATE -->
+  <div id="adminLoginGate" class="fixed inset-0 z-50 bg-[#FFFFFF] flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-2xl border border-[#E5E5E5] bg-white p-6 sm:p-8 shadow-sm space-y-5 modal-anim">
+      <div class="flex items-center gap-3 pb-4 border-b border-[#E5E5E5]">
+        <span class="w-10 h-10 rounded-full bg-[#0A0A0A] text-white font-extrabold text-sm flex items-center justify-center">L</span>
+        <div>
+          <span class="font-extrabold tracking-[0.12em] text-sm text-[#0A0A0A] block leading-none">LUMI LIVE</span>
+          <h1 class="text-lg font-extrabold text-[#0A0A0A] mt-1">관리자 센터 로그인</h1>
+        </div>
+      </div>
+
+      <div id="loginErrorBox" class="hidden rounded-xl border border-[#D92638]/30 bg-[#D92638]/5 px-3.5 py-2.5 text-xs font-bold text-[#D92638]"></div>
+
+      <form id="adminLoginForm" class="space-y-3.5 text-xs sm:text-sm">
+        <div>
+          <label for="adminLoginIdInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">관리자 아이디</label>
+          <input id="adminLoginIdInput" type="text" required autocomplete="username" placeholder="관리자 아이디 입력" class="w-full h-11 px-4 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] text-[#0A0A0A] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+        </div>
+        <div>
+          <label for="adminLoginPwInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">비밀번호</label>
+          <input id="adminLoginPwInput" type="password" required autocomplete="current-password" placeholder="비밀번호 입력" class="w-full h-11 px-4 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] text-[#0A0A0A] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+        </div>
+        <button type="submit" class="w-full h-11 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold transition cursor-pointer">
+          관리자 접속
+        </button>
+      </form>
+
+      <div class="pt-3 border-t border-[#E5E5E5] flex items-center justify-between text-xs">
+        <span class="text-[#8A8A8A]">새 관리자 계정이 필요하신가요?</span>
+        <button id="openCreateAdminFromGateBtn" type="button" class="font-extrabold text-[#0A0A0A] underline underline-offset-4 cursor-pointer">
+          관리자 아이디 생성
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CREATE ADMIN ACCOUNT MODAL -->
+  <div id="createAdminModal" class="fixed inset-0 z-[60] bg-black/50 backdrop-blur-[2px] hidden items-center justify-center p-4">
+    <div class="bg-white border border-[#E5E5E5] rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl modal-anim space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+        <h3 class="text-base font-extrabold text-[#0A0A0A]">관리자 아이디 생성</h3>
+        <button id="closeCreateAdminModalBtn" type="button" class="w-8 h-8 rounded-full border border-[#E5E5E5] flex items-center justify-center text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="createAdminErrorBox" class="hidden rounded-xl border border-[#D92638]/30 bg-[#D92638]/5 px-3.5 py-2 text-xs font-bold text-[#D92638]"></div>
+      <form id="createAdminForm" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label for="newAdminNameInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">담당자 이름 *</label>
+          <input id="newAdminNameInput" type="text" required placeholder="예: 운영매니저" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+        </div>
+        <div>
+          <label for="newAdminIdInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">새 관리자 아이디 *</label>
+          <input id="newAdminIdInput" type="text" required placeholder="예: subadmin01" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+        </div>
+        <div>
+          <label for="newAdminPwInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">비밀번호 *</label>
+          <input id="newAdminPwInput" type="password" required placeholder="비밀번호 입력" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelCreateAdminBtn" class="h-9 px-4 rounded-full border border-[#E5E5E5] text-xs font-bold cursor-pointer">キャンセル</button>
+          <button type="submit" class="h-9 px-5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold cursor-pointer">계정 생성</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MAIN ADMIN SHELL -->
+  <div id="adminMainShell" class="hidden flex-1 flex flex-col">
+    <div id="adminDrawerBackdrop" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] hidden">
+      <aside id="adminNavDrawer" class="w-80 max-w-[85vw] h-full bg-white border-r border-[#E5E5E5] flex flex-col justify-between p-5 shadow-2xl overflow-y-auto custom-scroll modal-anim">
+        <div class="space-y-5">
+          <div class="flex items-center justify-between pb-4 border-b border-[#E5E5E5]">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-[#0A0A0A] text-white font-extrabold text-sm flex items-center justify-center">L</span>
+              <div>
+                <span class="font-extrabold tracking-[0.1em] text-sm text-[#0A0A0A] block leading-none">LUMI LIVE</span>
+                <span class="text-[10px] text-[#8A8A8A] tracking-widest uppercase mt-1 block">ADMIN MENU</span>
+              </div>
+            </div>
+            <button id="closeAdminDrawerBtn" type="button" aria-label="메뉴 닫기" class="w-8 h-8 rounded-full border border-[#E5E5E5] hover:border-[#0A0A0A] flex items-center justify-center text-xs font-bold cursor-pointer">✕</button>
+          </div>
+          <nav class="space-y-1">
+            <button type="button" data-section="overview" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"><span>📊 대시보드 요약</span><span class="text-[10px] text-[#8A8A8A]">HOME</span></button>
+            <button type="button" data-section="members" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"><span>👥 회원·하트/등급</span><span id="badgeMemberCount" class="font-num text-[11px] font-bold">0</span></button>
+            <button type="button" data-section="referrals" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"><span>🎟️ 추천인코드 뽑기</span><span class="text-[10px] text-[#8A8A8A]">6자리</span></button>
+            <button type="button" data-section="purchases" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"><span>💎 패키지 구매 승인</span><span id="badgePendingPurchases" class="font-num text-[11px] px-2 py-0.5 rounded-full bg-[#FAFAFA] border border-[#E5E5E5]">0</span></button>
+            <button type="button" data-section="withdrawals" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"><span>💳 하트 출금 관리</span><span id="badgePendingWithdrawals" class="font-num text-[11px] px-2 py-0.5 rounded-full bg-[#FAFAFA] border border-[#E5E5E5]">0</span></button>
+            <button type="button" data-section="support" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"><span>🎧 실시간 고객상담</span><span id="badgeUnreadSupport" class="font-num text-[11px] px-2 py-0.5 rounded-full bg-[#0A0A0A] text-white">0</span></button>
+            <button type="button" data-section="chatrooms" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"><span>💬 ID 전용 1:1 채팅방</span><span class="text-[10px] text-[#8A8A8A]">GIFT</span></button>
+            <button type="button" data-section="streams" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"><span>📺 방송 관리</span><span id="badgeLiveStreams" class="font-num text-[11px] font-bold">0</span></button>
+            <button type="button" data-section="comments" class="admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer"><span>✍️ 댓글 추가창</span><span class="text-[10px] text-[#8A8A8A]">LIVE</span></button>
+          </nav>
+          <div class="pt-4 border-t border-[#E5E5E5] space-y-2">
+            <button id="drawerOpenAdminAccountsBtn" type="button" class="w-full h-10 px-3.5 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-xs font-extrabold text-[#0A0A0A] flex items-center justify-between cursor-pointer"><span>🔐 관리자 아이디 생성·관리</span><span>+</span></button>
+            <a href="index.html" target="_blank" rel="noopener noreferrer" class="w-full h-10 px-3.5 rounded-xl border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] text-xs font-bold text-[#0A0A0A] flex items-center justify-between"><span>🌐 시청자 사이트(index.html) 열기</span><span>↗</span></a>
+          </div>
+        </div>
+        <div class="pt-4 border-t border-[#E5E5E5] space-y-2.5">
+          <div id="drawerAdminProfile" class="rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] p-3 text-xs">
+            <p class="font-extrabold text-[#0A0A0A]">관리자</p>
+            <p class="text-[11px] text-[#525252]">실시간 연동 활성</p>
+          </div>
+          <button id="adminLogoutBtn" type="button" class="w-full h-9 rounded-full bg-[#0A0A0A] text-white text-xs font-bold cursor-pointer">로그아웃</button>
+        </div>
+      </aside>
+    </div>
+
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]">
+      <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <button id="openAdminDrawerBtn" type="button" aria-label="메뉴 열기" class="w-10 h-10 rounded-full border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] flex items-center justify-center text-base font-bold cursor-pointer shrink-0">☰</button>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold tracking-[0.12em] text-sm sm:text-base text-[#0A0A0A] truncate">LUMI LIVE 관리자 센터</span>
+              <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-[10px] font-extrabold text-[#0A0A0A]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#0A0A0A] live-dot"></span>
+                실시간 동기화
+              </span>
+            </div>
+            <p id="activeSectionSubtitle" class="text-[11px] text-[#8A8A8A] truncate">대시보드 요약</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <button id="openAdminSyncModalBtn" type="button" class="h-9 px-3 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-xs font-bold text-[#0A0A0A] cursor-pointer">타기기 동기화 설정</button>
+          <button id="topOpenCreateAdminBtn" type="button" class="h-9 px-3 sm:px-4 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs font-bold cursor-pointer">+ 관리자 ID 생성</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5 sm:py-7 space-y-6">
+      <section id="sec-overview" class="admin-section space-y-6">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div class="rounded-2xl border border-[#E5E5E5] bg-white p-4 sm:p-5"><p class="text-[11px] font-bold text-[#8A8A8A]">총 가입 회원</p><p id="kpiMembers" class="font-num text-2xl font-extrabold text-[#0A0A0A] mt-1">0</p></div>
+          <div class="rounded-2xl border border-[#E5E5E5] bg-white p-4 sm:p-5"><p class="text-[11px] font-bold text-[#8A8A8A]">대기 중 구매신청</p><p id="kpiPurchases" class="font-num text-2xl font-extrabold text-[#0A0A0A] mt-1">0</p></div>
+          <div class="rounded-2xl border border-[#E5E5E5] bg-white p-4 sm:p-5"><p class="text-[11px] font-bold text-[#8A8A8A]">대기 중 출금신청</p><p id="kpiWithdrawals" class="font-num text-2xl font-extrabold text-[#0A0A0A] mt-1">0</p></div>
+          <div class="rounded-2xl border border-[#E5E5E5] bg-white p-4 sm:p-5"><p class="text-[11px] font-bold text-[#8A8A8A]">미확인 고객상담</p><p id="kpiSupport" class="font-num text-2xl font-extrabold text-[#0A0A0A] mt-1">0</p></div>
+          <div class="rounded-2xl border border-[#E5E5E5] bg-white p-4 sm:p-5 col-span-2 lg:col-span-1"><p class="text-[11px] font-bold text-[#8A8A8A]">송출 중 방송</p><p id="kpiLiveStreams" class="font-num text-2xl font-extrabold text-[#0A0A0A] mt-1">0</p></div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 rounded-2xl border border-[#E5E5E5] bg-white p-5 space-y-3">
+            <h2 class="text-sm sm:text-base font-extrabold text-[#0A0A0A]">관리자 계정 목록</h2>
+            <div id="adminAccountsListContainer" class="divide-y divide-[#E5E5E5] text-xs"></div>
+          </div>
+          <div class="lg:col-span-5 rounded-2xl border border-[#E5E5E5] bg-white p-5 space-y-3">
+            <h2 class="text-sm sm:text-base font-extrabold text-[#0A0A0A]">최근 운영 활동 로그</h2>
+            <div id="activityLogContainer" class="space-y-2 max-h-[340px] overflow-y-auto custom-scroll text-xs"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-members" class="admin-section hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#0A0A0A]">회원·하트/등급 관리</h2>
+          <input id="memberSearchInput" type="text" placeholder="이름, 닉네임, 아이디, 전화번호 검색..." class="w-full sm:w-72 h-10 px-4 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-xs sm:text-sm focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+        </div>
+        <form id="addMemberForm" class="rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end text-xs">
+          <div>
+            <label for="newMemberIdInput" class="block font-bold text-[#0A0A0A] mb-1">회원 ID *</label>
+            <input id="newMemberIdInput" type="text" required placeholder="예: 202601" class="w-full h-9 px-3 rounded-xl bg-white border border-[#E5E5E5] font-mono focus:border-[#0A0A0A] focus:outline-none" />
+          </div>
+          <div>
+            <label for="newMemberNickInput" class="block font-bold text-[#0A0A0A] mb-1">닉네임 / 이름 *</label>
+            <input id="newMemberNickInput" type="text" required placeholder="예: ユウキ" class="w-full h-9 px-3 rounded-xl bg-white border border-[#E5E5E5] focus:border-[#0A0A0A] focus:outline-none" />
+          </div>
+          <div>
+            <label for="newMemberPwInput" class="block font-bold text-[#0A0A0A] mb-1">비밀번호</label>
+            <input id="newMemberPwInput" type="text" placeholder="기본: 1234" class="w-full h-9 px-3 rounded-xl bg-white border border-[#E5E5E5] font-mono focus:border-[#0A0A0A] focus:outline-none" />
+          </div>
+          <div>
+            <label for="newMemberGradeSelect" class="block font-bold text-[#0A0A0A] mb-1">등급</label>
+            <select id="newMemberGradeSelect" class="w-full h-9 px-3 rounded-xl bg-white border border-[#E5E5E5] font-bold">
+              <option value="一般">一般</option>
+              <option value="シルバー">シルバー</option>
+              <option value="ダイヤ">ダイヤ</option>
+              <option value="VIP">VIP</option>
+            </select>
+          </div>
+          <div>
+            <label for="newMemberHeartsInput" class="block font-bold text-[#0A0A0A] mb-1">초기 하트</label>
+            <input id="newMemberHeartsInput" type="number" min="0" value="0" class="w-full h-9 px-3 rounded-xl bg-white border border-[#E5E5E5] font-num focus:border-[#0A0A0A] focus:outline-none" />
+          </div>
+          <button type="submit" class="h-9 px-4 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white font-bold cursor-pointer">회원 추가</button>
+        </form>
+        <div id="membersListContainer" class="space-y-3"></div>
+      </section>
+
+      <section id="sec-referrals" class="admin-section hidden space-y-5">
+        <div class="rounded-2xl border border-[#E5E5E5] bg-white p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#0A0A0A]">6자리 숫자 추천인코드 뽑기</h2>
+            <p class="text-xs text-[#525252] mt-0.5">중복 없는 6자리 숫자 추천인코드를 즉시 생성하고 시청자 회원가입과 실시간 연동합니다.</p>
+          </div>
+          <form id="generateReferralForm" class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-end">
+            <div class="flex-1">
+              <label for="referralMemoInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">메모 (선택)</label>
+              <input id="referralMemoInput" type="text" placeholder="예: VIP 초청 코드" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] text-xs sm:text-sm focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+            </div>
+            <button type="submit" class="h-10 px-6 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0">6자리 코드 뽑기</button>
+          </form>
+        </div>
+        <div id="referralCodesContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+      </section>
+
+      <section id="sec-purchases" class="admin-section hidden space-y-5">
+        <div class="rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-5 sm:p-6 space-y-4">
+          <div>
+            <p class="text-[11px] font-bold tracking-wider text-[#8A8A8A] uppercase">SEPARATE POINT GRANT</p>
+            <h2 class="text-base sm:text-lg font-extrabold text-[#0A0A0A] mt-0.5">구매승인 별도 포인트(하트) 지급</h2>
+            <p class="text-xs text-[#525252] mt-0.5">패키지 승인 지급과 별개로 특정 회원 ID에 추가 포인트(하트)를 바로 지급합니다.</p>
+          </div>
+          <form id="separatePointForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-3"><label for="sepPointUserIdInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">대상 회원 ID *</label><input id="sepPointUserIdInput" type="text" required placeholder="예: 111" class="w-full h-10 px-3.5 rounded-xl bg-white border border-[#E5E5E5] font-mono text-xs sm:text-sm focus:border-[#0A0A0A] focus:outline-none" /></div>
+            <div class="sm:col-span-3"><label for="sepPointAmountInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">별도 지급 포인트 *</label><input id="sepPointAmountInput" type="number" min="1" required placeholder="예: 5000" class="w-full h-10 px-3.5 rounded-xl bg-white border border-[#E5E5E5] font-num text-xs sm:text-sm focus:border-[#0A0A0A] focus:outline-none" /></div>
+            <div class="sm:col-span-4"><label for="sepPointMemoInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">지급 사유 / 메모</label><input id="sepPointMemoInput" type="text" placeholder="예: 4주년 보너스 별도 지급" class="w-full h-10 px-3.5 rounded-xl bg-white border border-[#E5E5E5] text-xs sm:text-sm focus:border-[#0A0A0A] focus:outline-none" /></div>
+            <div class="sm:col-span-2"><button type="submit" class="w-full h-10 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold cursor-pointer">포인트 지급</button></div>
+          </form>
+        </div>
+        <div class="space-y-3">
+          <h3 class="text-base font-extrabold text-[#0A0A0A]">패키지 구매 신청 내역</h3>
+          <div id="purchasesListContainer" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <section id="sec-withdrawals" class="admin-section hidden space-y-5">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#0A0A0A]">하트 출금 신청 관리</h2>
+          <p class="text-xs text-[#525252] mt-0.5">출금 신청 시 회원의 보유 하트는 회수된 상태이며, 은행카드 정보 수정 및 상태(대기·동의·오류) 변경이 가능합니다. 「오류」 처리 시 하트는 반환되지 않습니다.</p>
+        </div>
+        <div id="withdrawalsListContainer" class="space-y-3"></div>
+      </section>
+
+      <section id="sec-support" class="admin-section hidden space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#0A0A0A]">실시간 고객상담 센터</h2>
+          <span class="text-xs text-[#525252]">회원 일본어 문의 아래 한국어 번역 자동 표시</span>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#E5E5E5] bg-[#FAFAFA] text-xs font-extrabold">상담 문의 목록</div>
+            <div id="supportThreadsList" class="divide-y divide-[#E5E5E5] max-h-[540px] overflow-y-auto custom-scroll"></div>
+          </div>
+          <div class="lg:col-span-8 rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden flex flex-col h-[560px] max-h-[560px]">
+            <div class="px-4 sm:px-5 py-3.5 border-b border-[#E5E5E5] bg-[#FAFAFA] flex items-center justify-between">
+              <div>
+                <h3 id="activeSupportUserTitle" class="text-sm font-extrabold text-[#0A0A0A]">상담 스레드를 선택하세요</h3>
+                <p id="activeSupportUserSub" class="text-[11px] text-[#525252]">-</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button id="deleteSelectedSupportThreadBtn" type="button" class="h-8 px-3 rounded-full border border-[#D92638]/40 text-[#D92638] text-[11px] font-bold cursor-pointer">대화방 삭제</button>
+                <span class="px-2.5 py-1 rounded-full bg-white border border-[#E5E5E5] text-[10px] font-extrabold">LIVE SYNC</span>
+              </div>
+            </div>
+            <div class="px-4 py-2 border-b border-[#E5E5E5] bg-white flex items-center gap-2 overflow-x-auto">
+              <button type="button" data-jp-tpl="お問い合わせありがとうございます。お振込口座をご案内いたします。" class="jp-tpl-btn px-3 py-1 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-[11px] font-bold whitespace-nowrap cursor-pointer">口座案内</button>
+              <button type="button" data-jp-tpl="無料視聴時間終了後の継続視聴手続きをご案内いたします。" class="jp-tpl-btn px-3 py-1 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-[11px] font-bold whitespace-nowrap cursor-pointer">視聴案内</button>
+              <button type="button" data-jp-tpl="ハート出金申請を確認いたしました。順次処理を行います。" class="jp-tpl-btn px-3 py-1 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-[11px] font-bold whitespace-nowrap cursor-pointer">出金確認</button>
+            </div>
+            <div id="adminSupportMessagesContainer" class="flex-1 min-h-0 chat-surface p-4 sm:p-5 overflow-y-auto custom-scroll space-y-3.5"></div>
+            <form id="adminSupportReplyForm" class="p-3 sm:p-4 border-t border-[#E5E5E5] bg-white flex items-center gap-2">
+              <input id="adminSupportReplyInput" type="text" placeholder="회원에게 보낼 답장을 입력하세요..." class="flex-1 h-10 px-4 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-xs sm:text-sm focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+              <button type="submit" class="h-10 px-5 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0">답장 전송</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-chatrooms" class="admin-section hidden space-y-5">
+        <div class="rounded-2xl border border-[#E5E5E5] bg-white p-5 space-y-4">
+          <h2 class="text-lg sm:text-xl font-extrabold text-[#0A0A0A]">ID 전용 1:1 채팅방 및 선물 발송</h2>
+          <form id="createChatRoomForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-4"><label for="roomTitleInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">채팅방 이름 *</label><input id="roomTitleInput" type="text" required placeholder="예: ID [222] 전용 1:1 룸" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] text-xs sm:text-sm focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+            <div class="sm:col-span-3"><label for="roomAllowedIdInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">허용 회원 ID *</label><input id="roomAllowedIdInput" type="text" required placeholder="예: 222" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] font-mono text-xs sm:text-sm focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+            <div class="sm:col-span-3"><label for="roomBioInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">안내 문구</label><input id="roomBioInput" type="text" placeholder="1:1 전용 안내" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] text-xs sm:text-sm focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+            <div class="sm:col-span-2"><button type="submit" class="w-full h-10 rounded-full bg-[#0A0A0A] text-white text-xs sm:text-sm font-bold cursor-pointer">방 추가</button></div>
+          </form>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-4 rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden">
+            <div class="px-4 py-3 border-b border-[#E5E5E5] bg-[#FAFAFA] text-xs font-extrabold">1:1 채팅방 목록</div>
+            <div id="adminChatRoomsList" class="divide-y divide-[#E5E5E5] max-h-[560px] overflow-y-auto custom-scroll"></div>
+          </div>
+          <div class="lg:col-span-8 rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden flex flex-col h-[560px] max-h-[560px]">
+            <div class="px-4 sm:px-5 py-3.5 border-b border-[#E5E5E5] bg-[#FAFAFA] flex items-center justify-between">
+              <div>
+                <h3 id="adminActiveRoomTitle" class="text-sm font-extrabold text-[#0A0A0A]">채팅방을 선택하세요</h3>
+                <p id="adminActiveRoomSub" class="text-[11px] text-[#525252]">-</p>
+              </div>
+              <button id="deleteSelectedRoomBtn" type="button" class="h-8 px-3 rounded-full border border-[#D92638]/40 text-[#D92638] text-[11px] font-bold cursor-pointer">방 삭제</button>
+            </div>
+            <div id="adminRoomMessagesContainer" class="flex-1 min-h-0 chat-surface p-4 sm:p-5 overflow-y-auto custom-scroll space-y-3"></div>
+            <div class="p-3.5 border-t border-[#E5E5E5] bg-[#FAFAFA] space-y-2.5">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" data-preset-gift="🌹|ローズ|100" class="preset-gift-btn px-3 py-1 rounded-full bg-white border border-[#E5E5E5] hover:border-[#0A0A0A] text-[11px] font-bold cursor-pointer">🌹 ローズ 100♥</button>
+                <button type="button" data-preset-gift="🍾|シャンパン|500" class="preset-gift-btn px-3 py-1 rounded-full bg-white border border-[#E5E5E5] hover:border-[#0A0A0A] text-[11px] font-bold cursor-pointer">🍾 シャンパン 500♥</button>
+                <button type="button" data-preset-gift="💎|ダイヤモンド|1500" class="preset-gift-btn px-3 py-1 rounded-full bg-white border border-[#E5E5E5] hover:border-[#0A0A0A] text-[11px] font-bold cursor-pointer">💎 ダイヤモンド 1,500♥</button>
+                <button type="button" data-preset-gift="👑|クラウン|5000" class="preset-gift-btn px-3 py-1 rounded-full bg-white border border-[#E5E5E5] hover:border-[#0A0A0A] text-[11px] font-bold cursor-pointer">👑 クラウン 5,000♥</button>
+              </div>
+              <form id="manualGiftSendForm" class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                <input id="manualGiftIconInput" type="text" value="🎁" maxlength="4" placeholder="아이콘" class="sm:col-span-2 h-9 px-3 rounded-xl bg-white border border-[#E5E5E5] text-center text-xs sm:text-sm focus:border-[#0A0A0A] focus:outline-none" />
+                <input id="manualGiftNameInput" type="text" required placeholder="선물명 직접 입력 (예: 스페셜 하트박스)" class="sm:col-span-5 h-9 px-3 rounded-xl bg-white border border-[#E5E5E5] text-xs sm:text-sm focus:border-[#0A0A0A] focus:outline-none" />
+                <input id="manualGiftCostInput" type="number" min="1" required placeholder="하트 수량" class="sm:col-span-3 h-9 px-3 rounded-xl bg-white border border-[#E5E5E5] font-num text-xs sm:text-sm focus:border-[#0A0A0A] focus:outline-none" />
+                <button type="submit" class="sm:col-span-2 h-9 px-3 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs font-bold cursor-pointer">선물 보내기</button>
+              </form>
+            </div>
+            <form id="adminRoomMessageForm" class="p-3 border-t border-[#E5E5E5] bg-white flex items-center gap-2">
+              <input id="adminRoomMessageInput" type="text" placeholder="1:1 채팅방 메시지 입력..." class="flex-1 h-10 px-4 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-xs sm:text-sm focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+              <button type="submit" class="h-10 px-5 rounded-full bg-[#0A0A0A] text-white text-xs sm:text-sm font-bold cursor-pointer">전송</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section id="sec-streams" class="admin-section hidden space-y-5">
+        <div class="rounded-2xl border border-[#E5E5E5] bg-white p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#0A0A0A]">방송 등록 및 관리</h2>
+            <p class="text-xs text-[#525252] mt-0.5">방송 이미지와 프로필(프사) 이미지를 등록하고 「방송시작」 / 「방송종료」를 전환할 수 있습니다. 방송종료 시 시청자 사이트(index.html)에서 숨겨지며 관리자 목록에는 유지됩니다.</p>
+          </div>
+          <form id="streamCreateForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 text-xs sm:text-sm">
+            <div><label for="streamTitleInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">방송 제목 *</label><input id="streamTitleInput" type="text" required placeholder="예: 도쿄 VIP 나이트 라이브" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+            <div><label for="streamStreamerInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">스트리머 이름 *</label><input id="streamStreamerInput" type="text" required placeholder="예: 루미 (LUMI)" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+            <div>
+              <label for="streamCategorySelect" class="block text-xs font-bold text-[#0A0A0A] mb-1">카테고리</label>
+              <select id="streamCategorySelect" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none">
+                <option value="talk|プレミアムトーク">プレミアムトーク</option>
+                <option value="music|ラウンジ音楽">ラウンジ音楽</option>
+                <option value="fashion|ファッション・美容">ファッション・美容</option>
+                <option value="gaming|eスポーツ・ゲーム">eスポーツ・ゲーム</option>
+                <option value="night|ミッドナイトサロン">ミッドナイトサロン</option>
+              </select>
+            </div>
+            <div class="space-y-1.5">
+              <label for="streamThumbUrlInput" class="block text-xs font-bold text-[#0A0A0A]">방송 이미지 (URL 또는 파일 업로드)</label>
+              <input id="streamThumbUrlInput" type="text" placeholder="https://... 또는 이미지 파일 선택" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] text-xs focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+              <input id="streamThumbFileInput" type="file" accept="image/*" class="block w-full text-[11px] text-[#525252]" />
+              <img id="streamThumbPreview" src="https://placehold.co/640x360/0A0A0A/FFFFFF?text=BROADCAST+IMAGE" alt="방송 이미지 미리보기" class="w-full h-24 object-cover rounded-xl border border-[#E5E5E5]" />
+            </div>
+            <div class="space-y-1.5">
+              <label for="streamAvatarUrlInput" class="block text-xs font-bold text-[#0A0A0A]">프로필(프사) 이미지 (URL 또는 파일 업로드)</label>
+              <input id="streamAvatarUrlInput" type="text" placeholder="https://... 또는 프사 파일 선택" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] text-xs focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+              <input id="streamAvatarFileInput" type="file" accept="image/*" class="block w-full text-[11px] text-[#525252]" />
+              <div class="flex items-center gap-2.5 pt-1">
+                <img id="streamAvatarPreview" src="https://placehold.co/100x100/0A0A0A/FFFFFF?text=L" alt="프사 미리보기" class="w-12 h-12 rounded-full object-cover border border-[#E5E5E5]" />
+                <span class="text-[11px] text-[#8A8A8A]">다른 기기·브라우저에서도 표시되도록 자동 압축 저장됩니다.</span>
+              </div>
+            </div>
+            <div class="space-y-2 flex flex-col justify-between">
+              <div><label for="streamViewersInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">시청자 수</label><input id="streamViewersInput" type="number" min="0" value="1280" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] font-num focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+              <div><label for="streamDescInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">방송 설명</label><input id="streamDescInput" type="text" placeholder="방송 안내 문구" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+              <div class="flex items-center gap-2">
+                <button id="streamSubmitBtn" type="submit" class="flex-1 h-10 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold cursor-pointer">방송 업로드 (방송시작)</button>
+                <button id="cancelStreamEditBtn" type="button" class="hidden h-10 px-4 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-xs font-bold text-[#0A0A0A] cursor-pointer">수정 취소</button>
+              </div>
+            </div>
+          </form>
+        </div>
+        <div id="adminStreamsListContainer" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+      </section>
+
+      <section id="sec-comments" class="admin-section hidden space-y-5">
+        <div class="rounded-2xl border border-[#E5E5E5] bg-white p-5 sm:p-6 space-y-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#0A0A0A]">방송 댓글 추가창</h2>
+            <p class="text-xs text-[#525252] mt-0.5">작성한 댓글은 시청자 사이트(index.html) 방송 스테이지의 라이브 채팅에 실시간으로 반영됩니다.</p>
+          </div>
+          <form id="adminCommentForm" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-3"><label for="adminCommentSenderInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">작성자 이름</label><input id="adminCommentSenderInput" type="text" value="LUMI 公式" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] text-xs sm:text-sm focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+            <div class="sm:col-span-7"><label for="adminCommentTextInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">댓글 내용 *</label><input id="adminCommentTextInput" type="text" required placeholder="시청자 방송 채팅에 띄울 댓글을 입력하세요..." class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] text-xs sm:text-sm focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+            <div class="sm:col-span-2"><button type="submit" class="w-full h-10 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold cursor-pointer">댓글 추가</button></div>
+          </form>
+        </div>
+        <div class="rounded-2xl border border-[#E5E5E5] bg-white p-5 space-y-3">
+          <h3 class="text-sm sm:text-base font-extrabold text-[#0A0A0A]">실시간 방송 댓글 목록</h3>
+          <div id="adminLiveCommentsContainer" class="space-y-2.5 text-xs"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CLOUD / SUPABASE SYNC MODAL -->
+  <div id="adminSyncModal" class="fixed inset-0 z-[70] bg-black/50 backdrop-blur-[2px] hidden items-center justify-center p-4">
+    <div class="bg-white border border-[#E5E5E5] rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl modal-anim space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+        <h3 class="text-base font-extrabold text-[#0A0A0A]">다른 기기·브라우저 실시간 동기화 설정 (Supabase)</h3>
+        <button id="closeAdminSyncModalBtn" type="button" class="w-8 h-8 rounded-full border border-[#E5E5E5] flex items-center justify-center text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <form id="adminSyncForm" class="space-y-3 text-xs sm:text-sm">
+        <div>
+          <label for="adminCloudUrlInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">Supabase 프로젝트 URL</label>
+          <input id="adminCloudUrlInput" type="url" placeholder="https://ijplbjuiwbpbjivombjk.supabase.co" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] font-mono text-xs focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+          <p class="text-[11px] text-[#737373] mt-1">Supabase 프로젝트 URL(예: https://xxxx.supabase.co)을 입력하세요.</p>
+        </div>
+        <div>
+          <label for="adminCloudChannelInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">동기화 채널 키</label>
+          <input id="adminCloudChannelInput" type="text" value="lumi-live-main" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] font-mono text-xs focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelAdminSyncBtn" class="h-9 px-4 rounded-full border border-[#E5E5E5] text-xs font-bold cursor-pointer">キャンセル</button>
+          <button type="submit" class="h-9 px-5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold cursor-pointer">저장 및 즉시 전송</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DEFAULT_FIREBASE_URL = 'https://lumi-live-9c9b9-default-rtdb.firebaseio.com';
+      const DEFAULT_SYNC_CHANNEL = 'lumi-live-main';
+
+      const STORAGE_KEYS = {
+        ADMIN_ACCOUNTS: 'lumi_live_admin_accounts_v1',
+        ADMIN_SESSION: 'lumi_live_admin_session_v1',
+        USERS: 'lumi_live_members_v2',
+        LEGACY_USERS: 'lumi_live_users_v1',
+        SESSION: 'lumi_live_session_v2',
+        LEGACY_SESSION: 'lumi_live_session_v1',
+        HEARTS: 'lumi_live_held_hearts_v1',
+        WITHDRAWALS: 'lumi_live_withdrawals_v1',
+        PURCHASES: 'lumi_live_package_orders_v1',
+        LEGACY_PURCHASES: 'lumi_live_purchases_v1',
+        ORDERS_ALIAS: 'lumi_live_orders_v1',
+        SUPPORT_THREADS: 'lumi_live_support_threads_v1',
+        SUPPORT: 'lumi_live_support_v1',
+        LEGACY_SUPPORT: 'lumi_live_support_chats_v1',
+        CS_ALIAS: 'lumi_live_cs_v1',
+        CHAT_ROOMS: 'lumi_live_chat_rooms_v1',
+        LEGACY_CHAT_ROOMS: 'lumi_live_chatrooms_v1',
+        DELETED_CHAT_ROOMS: 'lumi_live_deleted_chat_rooms_v1',
+        DELETED_PURCHASES: 'lumi_live_deleted_purchases_v1',
+        DELETED_WITHDRAWALS: 'lumi_live_deleted_withdrawals_v1',
+        DELETED_USERS: 'lumi_live_deleted_users_v1',
+        DELETED_SUPPORT_THREADS: 'lumi_live_deleted_support_threads_v1',
+        STREAMS: 'lumi_live_streams_v1',
+        STREAMS_ALIAS: 'lumi_live_streams',
+        LIVE_CHAT: 'lumi_live_stream_chat_v1',
+        LIVE_CHAT_ALIAS: 'lumi_live_livechat_v1',
+        REFERRAL_CODES: 'lumi_live_referral_codes_v1',
+        ACTIVITY_LOG: 'lumi_live_admin_activity_v1',
+        CLOUD_CONFIG: 'lumi_live_cloud_sync_v1',
+      };
+
+      const SECTION_TITLES = {
+        overview: '대시보드 요약',
+        members: '회원·하트/등급 관리',
+        referrals: '6자리 숫자 추천인코드 뽑기',
+        purchases: '패키지 구매 승인 및 별도 포인트 지급',
+        withdrawals: '하트 출금 신청 관리',
+        support: '실시간 고객상담 센터',
+        chatrooms: 'ID 전용 1:1 채팅방 및 선물 발송',
+        streams: '방송 관리 (이미지·시작/종료)',
+        comments: '방송 댓글 추가창',
+      };
+
+      const TIER_OPTIONS = ['一般', 'シルバー', 'ダイヤモンド', 'クイック換金', 'VIP'];
+
+      const GRADE_RANK_MAP = {
+        '一般': 0,
+        'シルバー': 1,
+        'ダイヤモンド': 2,
+        'クイック換金': 3,
+        'VIP': 4,
+      };
+      const PACKAGE_TO_GRADE_MAP = {
+        '실버': 'シルバー',
+        'シルバー': 'シルバー',
+        '다이아': 'ダイヤモンド',
+        'ダイヤ': 'ダイヤモンド',
+        'ダイヤモンド': 'ダイヤモンド',
+        '퀵환전': 'クイック換金',
+        'クイック換金': 'クイック換金',
+        'VIP': 'VIP',
+      };
+      function normalizeAdminGrade(rawGrade) {
+        const clean = String(rawGrade || '').trim();
+        const map = {
+          '一般': '一般',
+          '일반': '一般',
+          'シルバー': 'シルバー',
+          '실버': 'シルバー',
+          'ダイヤ': 'ダイヤモンド',
+          'ダイヤモンド': 'ダイヤモンド',
+          '다이아': 'ダイヤモンド',
+          'クイック換金': 'クイック換金',
+          '퀵환전': 'クイック換金',
+          'VIP': 'VIP',
+        };
+        return map[clean] || clean || '一般';
+      }
+      function resolvePurchasedGrade(pkgName) {
+        const clean = String(pkgName || '').trim();
+        if (PACKAGE_TO_GRADE_MAP[clean]) return PACKAGE_TO_GRADE_MAP[clean];
+        for (const key of Object.keys(PACKAGE_TO_GRADE_MAP)) {
+          if (clean.includes(key)) return PACKAGE_TO_GRADE_MAP[key];
+        }
+        return null;
+      }
+      function upgradeMemberGradeOnPurchase(userId, pkgName) {
+        const targetGrade = resolvePurchasedGrade(pkgName);
+        if (!targetGrade) return null;
+        const member = state.members.find((m) => String(m.id) === String(userId));
+        const currentGrade = normalizeAdminGrade(member ? member.grade : '일반');
+        const currentRank = GRADE_RANK_MAP[currentGrade] ?? 0;
+        const nextRank = GRADE_RANK_MAP[targetGrade] ?? 0;
+        const finalGrade = nextRank >= currentRank ? targetGrade : currentGrade;
+
+        state.members = state.members.map((m) => (String(m.id) === String(userId) ? { ...m, grade: finalGrade } : m));
+        writeJSON(STORAGE_KEYS.USERS, state.members);
+        writeJSON(STORAGE_KEYS.LEGACY_USERS, state.members);
+
+        const sess = readJSON(STORAGE_KEYS.SESSION, null) || readJSON(STORAGE_KEYS.LEGACY_SESSION, null);
+        if (sess && String(sess.id) === String(userId)) {
+          const updatedSess = { ...sess, grade: finalGrade };
+          writeJSON(STORAGE_KEYS.SESSION, updatedSess);
+          writeJSON(STORAGE_KEYS.LEGACY_SESSION, updatedSess);
+        }
+
+        appendActivityLog(`회원 [${userId}] 패키지 [${pkgName}] 승인으로 등급 ${finalGrade} 반영`);
+        broadcastUpdate('MEMBER_GRADE_UPDATED', { userId, grade: finalGrade });
+        return finalGrade;
+      }
+
+      const BONUS_RATE_MAP = {
+        '실버': 0.3,
+        'シルバー': 0.3,
+        '다이아': 0.2,
+        'ダイヤ': 0.2,
+        'ダイヤモンド': 0.2,
+        'VIP': 0.1,
+      };
+
+      let syncChannel = null;
+      try {
+        if (typeof BroadcastChannel !== 'undefined') {
+          syncChannel = new BroadcastChannel('lumi_live_sync_channel');
+        }
+      } catch (err) { syncChannel = null; }
+
+      const state = {
+        activeAdmin: null,
+        activeSection: 'overview',
+        adminAccounts: [],
+        members: [],
+        referralCodes: [],
+        purchases: [],
+        withdrawals: [],
+        supportThreads: [],
+        activeSupportThreadId: null,
+        chatRooms: [],
+        deletedChatRooms: {},
+        deletedPurchases: {},
+        deletedWithdrawals: {},
+        deletedUsers: {},
+        deletedSupportThreads: {},
+        editingStreamId: null,
+        activeRoomId: null,
+        streams: [],
+        liveComments: [],
+        activityLog: [],
+        memberSearch: '',
+        cloudConfig: { databaseUrl: DEFAULT_FIREBASE_URL, channel: DEFAULT_SYNC_CHANNEL },
+        cloudEventSource: null,
+        cloudPollTimer: null,
+        lastRemoteSnapshotTs: 0,
+        localMutationLockUntil: 0,
+        lastTotalUserSupportMsgs: 0,
+        uploadedThumbDataUrl: '',
+        uploadedAvatarDataUrl: '',
+      };
+
+      const ADMIN_VIEW_STATE_KEY = 'lumi_live_admin_view_state_v1';
+
+      function saveAdminViewState() {
+        try {
+          sessionStorage.setItem(ADMIN_VIEW_STATE_KEY, JSON.stringify({
+            activeSection: state.activeSection || 'overview',
+            activeSupportThreadId: state.activeSupportThreadId || null,
+            activeRoomId: state.activeRoomId || null,
+          }));
+        } catch (err) {}
+      }
+
+      function restoreAdminViewState() {
+        try {
+          const raw = sessionStorage.getItem(ADMIN_VIEW_STATE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+
+      const byId = (id) => {
+        try { return document.getElementById(id); } catch (err) { return null; }
+      };
+
+      function readJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw === null || raw === undefined) return fallback;
+          return JSON.parse(raw);
+        } catch (err) { return fallback; }
+      }
+
+      function writeJSON(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function formatNum(n) { return Number(n || 0).toLocaleString('ko-KR'); }
+
+      function formatTimeNow() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function formatDateTimeNow() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${formatTimeNow()}`;
+      }
+
+      function showToast(msg) {
+        const banner = byId('toastBanner');
+        const msgEl = byId('toastMessage');
+        if (!banner || !msgEl) return;
+        msgEl.textContent = msg;
+        banner.classList.remove('hidden');
+        try { clearTimeout(showToast._timer); } catch (err) {}
+        showToast._timer = setTimeout(() => { banner.classList.add('hidden'); }, 2800);
+      }
+
+      function playInquiryChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.14);
+          gain.gain.setValueAtTime(0.07, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.26);
+        } catch (err) {}
+      }
+
+      function translateJapaneseToKorean(jpText) {
+        const text = String(jpText || '').trim();
+        if (!text) return '';
+        const dictionary = [
+          ['無料視聴時間が終了しました', '무료 시청 시간이 종료되었습니다'],
+          ['今後の視聴方法を教えてください', '향후 시청 방법을 알려주세요'],
+          ['パッケージ購入の振込口座を教えてください', '패키지 구매 입금 계좌를 알려주세요'],
+          ['保有ハートの出金手続きについて教えてください', '보유 하트 출금 절차를 알려주세요'],
+          ['チャットルームのID認証について確認したいです', '채팅방 ID 인증을 확인하고 싶습니다'],
+          ['お問い合わせありがとうございます', '문의해 주셔서 감사합니다'],
+          ['お振込口座をご案内いたします', '입금 계좌를 안내해 드리겠습니다'],
+          ['ハート出金申請を確認いたしました', '하트 출금 신청을 확인했습니다'],
+          ['会員登録', '회원가입'],
+          ['ログイン', '로그인'],
+          ['パッケージ', '패키지'],
+          ['購入', '구매'],
+          ['口座', '계좌'],
+          ['出金', '출금'],
+          ['ハート', '하트'],
+          ['チャット', '채팅'],
+          ['放送', '방송'],
+          ['視聴', '시청'],
+          ['エラー', '오류'],
+          ['待機', '대기'],
+          ['同意', '동의'],
+          ['こんにちは', '안녕하세요'],
+          ['ありがとうございます', '감사합니다'],
+        ];
+        let translated = text;
+        dictionary.forEach(([jp, ko]) => { translated = translated.split(jp).join(`${ko}`); });
+        return translated === text ? `[자동 번역] ${text}` : `[번역] ${translated}`;
+      }
+
+      function appendActivityLog(summary) {
+        state.activityLog.unshift({
+          id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+          summary,
+          time: formatDateTimeNow(),
+        });
+        if (state.activityLog.length > 60) state.activityLog.length = 60;
+        writeJSON(STORAGE_KEYS.ACTIVITY_LOG, state.activityLog);
+      }
+
+      function readSupportThreads() {
+        const list = [
+          readJSON(STORAGE_KEYS.SUPPORT_THREADS, null),
+          readJSON(STORAGE_KEYS.SUPPORT, null),
+          readJSON(STORAGE_KEYS.LEGACY_SUPPORT, null),
+          readJSON(STORAGE_KEYS.CS_ALIAS, null),
+        ];
+        for (let i = 0; i < list.length; i += 1) {
+          if (Array.isArray(list[i]) && list[i].length > 0) return list[i];
+        }
+        return Array.isArray(list[0]) ? list[0] : [];
+      }
+
+      function writeSupportThreads(threads) {
+        const arr = Array.isArray(threads) ? threads : [];
+        writeJSON(STORAGE_KEYS.SUPPORT_THREADS, arr);
+        writeJSON(STORAGE_KEYS.SUPPORT, arr);
+        writeJSON(STORAGE_KEYS.LEGACY_SUPPORT, arr);
+        writeJSON(STORAGE_KEYS.CS_ALIAS, arr);
+      }
+
+      function writePurchases(orders) {
+        const arr = Array.isArray(orders) ? orders : [];
+        writeJSON(STORAGE_KEYS.PURCHASES, arr);
+        writeJSON(STORAGE_KEYS.LEGACY_PURCHASES, arr);
+        writeJSON(STORAGE_KEYS.ORDERS_ALIAS, arr);
+      }
+
+      function freeLegacyStorageQuota() {
+        try {
+          localStorage.removeItem(STORAGE_KEYS.STREAMS_ALIAS);
+          localStorage.removeItem(STORAGE_KEYS.LEGACY_USERS);
+          localStorage.removeItem(STORAGE_KEYS.LEGACY_CHAT_ROOMS);
+          localStorage.removeItem(STORAGE_KEYS.LEGACY_PURCHASES);
+          localStorage.removeItem(STORAGE_KEYS.ORDERS_ALIAS);
+          localStorage.removeItem(STORAGE_KEYS.LIVE_CHAT_ALIAS);
+        } catch (err) {}
+      }
+
+      const STREAMS_TS_KEY = 'lumi_live_streams_updated_at_v1';
+
+      function getLocalStreamsUpdatedAt() {
+        try {
+          const v = Number(localStorage.getItem(STREAMS_TS_KEY) || '0');
+          return Number.isFinite(v) ? v : 0;
+        } catch (err) {
+          return 0;
+        }
+      }
+
+      function setLocalStreamsUpdatedAt(ts) {
+        const val = Number(ts) || Date.now();
+        window.__LUMI_STREAMS_TS__ = Math.max(Number(window.__LUMI_STREAMS_TS__ || 0), val);
+        try {
+          localStorage.setItem(STREAMS_TS_KEY, String(window.__LUMI_STREAMS_TS__));
+        } catch (err) {}
+        return window.__LUMI_STREAMS_TS__;
+      }
+
+      function writeStreams(streams, customTs = null) {
+        const arr = Array.isArray(streams) ? streams : [];
+        const ts = setLocalStreamsUpdatedAt(customTs || Date.now());
+        window.__LUMI_MEMORY_STREAMS__ = arr;
+        freeLegacyStorageQuota();
+        try {
+          localStorage.setItem(STORAGE_KEYS.STREAMS, JSON.stringify(arr));
+          return true;
+        } catch (err) {
+          try {
+            const compactArr = arr.map((item, idx) => {
+              if (!item || typeof item !== 'object') return item;
+              if (idx < 15) return item;
+              const copy = { ...item };
+              if (typeof copy.thumbnail === 'string' && copy.thumbnail.startsWith('data:')) {
+                copy.thumbnail = `https://placehold.co/800x450/0A0A0A/FFFFFF?text=${encodeURIComponent(copy.streamer || 'LUMI')}`;
+              }
+              if (typeof copy.avatar === 'string' && copy.avatar.startsWith('data:')) {
+                copy.avatar = `https://placehold.co/120x120/0A0A0A/FFFFFF?text=${encodeURIComponent((copy.streamer || 'L').slice(0, 1))}`;
+              }
+              return copy;
+            });
+            localStorage.setItem(STORAGE_KEYS.STREAMS, JSON.stringify(compactArr));
+            return true;
+          } catch (e2) {
+            try {
+              const lightAll = arr.map((item) => {
+                if (!item || typeof item !== 'object') return item;
+                const copy = { ...item };
+                if (typeof copy.thumbnail === 'string' && copy.thumbnail.startsWith('data:')) {
+                  copy.thumbnail = `https://placehold.co/800x450/0A0A0A/FFFFFF?text=${encodeURIComponent(copy.streamer || 'LUMI')}`;
+                }
+                if (typeof copy.avatar === 'string' && copy.avatar.startsWith('data:')) {
+                  copy.avatar = `https://placehold.co/120x120/0A0A0A/FFFFFF?text=${encodeURIComponent((copy.streamer || 'L').slice(0, 1))}`;
+                }
+                return copy;
+              });
+              localStorage.setItem(STORAGE_KEYS.STREAMS, JSON.stringify(lightAll));
+            } catch (e3) {}
+          }
+          return false;
+        }
+      }
+      function writeChatRooms(rooms) {
+        const arr = Array.isArray(rooms) ? rooms : [];
+        writeJSON(STORAGE_KEYS.CHAT_ROOMS, arr);
+        writeJSON(STORAGE_KEYS.LEGACY_CHAT_ROOMS, arr);
+      }
+
+      function writeLiveComments(comments) {
+        const arr = Array.isArray(comments) ? comments : [];
+        writeJSON(STORAGE_KEYS.LIVE_CHAT, arr);
+        writeJSON(STORAGE_KEYS.LIVE_CHAT_ALIAS, arr);
+      }
+
+      
+      
+      // === FIREBASE REALTIME DATABASE DIRECT SYNC BRIDGE (ADMIN) ===
+      
+      function detectFirebaseUrlFromStorage() {
+        const direct = readJSON(STORAGE_KEYS.CLOUD_CONFIG, null);
+        const rawDb = direct && typeof direct === 'object' ? String(direct.databaseUrl || '').trim().replace(/\/+$/, '') : '';
+        const cleanDb = (rawDb && !rawDb.includes('.supabase.co')) ? rawDb : DEFAULT_FIREBASE_URL;
+        const ch = (direct && typeof direct === 'object' && String(direct.channel || '').trim()) || DEFAULT_SYNC_CHANNEL;
+        return {
+          databaseUrl: cleanDb,
+          channel: ch,
+        };
+      }
+
+      function getRtdbRootUrl() {
+        const cfg = (typeof state !== 'undefined' && state && state.cloudConfig) ? state.cloudConfig : {};
+        let raw = '';
+        if (typeof detectFirebaseUrlFromStorage === 'function') {
+          try {
+            const det = detectFirebaseUrlFromStorage();
+            raw = String((cfg && cfg.databaseUrl) || (det && det.databaseUrl) || '').trim();
+          } catch (_) {}
+        }
+        if (!raw) raw = String(cfg.databaseUrl || DEFAULT_FIREBASE_URL || '').trim();
+        if (!raw || raw.includes('.supabase.co')) raw = DEFAULT_FIREBASE_URL;
+        return raw.replace(/\/+$/, '');
+      }
+
+      function getRtdbChannel() {
+        const cfg = (typeof state !== 'undefined' && state && state.cloudConfig) ? state.cloudConfig : {};
+        const ch = String(cfg.channel || DEFAULT_SYNC_CHANNEL || 'lumi-live-main').trim();
+        return (ch || 'lumi-live-main').replace(/[^a-zA-Z0-9_-]/g, '_');
+      }
+
+      function getRtdbNodeUrl(rowId) {
+        const root = getRtdbRootUrl();
+        if (!root) return '';
+        const channel = encodeURIComponent(getRtdbChannel());
+        const key = encodeURIComponent(String(rowId || 'main'));
+        return `${root}/channels/${channel}/${key}.json`;
+      }
+
+      async function rtdbReadRow(rowId) {
+        const url = getRtdbNodeUrl(rowId);
+        if (!url) return null;
+        try {
+          const res = await fetchWithTimeout(url, {
+            method: 'GET',
+            cache: 'no-store',
+          }, 5500);
+          if (!res || !res.ok) return null;
+          const val = await res.json();
+          if (!val || typeof val !== 'object') return null;
+          const payload = (val.payload && typeof val.payload === 'object') ? val.payload : val;
+          const updatedAt = Number(val.updated_at || val.updatedAt || payload.updatedAt || 0) || 0;
+          return {
+            id: String(rowId),
+            updated_at: updatedAt,
+            reason: val.reason || payload.reason || 'RTDB_SYNC',
+            payload
+          };
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function rtdbWriteRow(rowId, updatedAt, reason, payload) {
+        const url = getRtdbNodeUrl(rowId);
+        if (!url) return false;
+        const ts = Number(updatedAt) || Date.now();
+        const safePayload = (payload && typeof payload === 'object') ? payload : {};
+        const envelope = {
+          id: String(rowId),
+          updated_at: ts,
+          reason: String(reason || 'SYNC'),
+          payload: {
+            ...safePayload,
+            updatedAt: Number(safePayload.updatedAt) || ts,
+            reason: String(reason || 'SYNC')
+          }
+        };
+        try {
+          const res = await fetchWithTimeout(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(envelope)
+          }, 7000);
+          return Boolean(res && res.ok);
+        } catch (err) {
+          return false;
+        }
+      }
+
+
+      let __sbPushDebounceTimer = null;
+      let __sbPendingPushReason = 'ADMIN_SYNC';
+
+      async function flushSnapshotToCloudNow(reason = 'ADMIN_SYNC') {
+        const base = getRtdbRootUrl();
+        if (!base) return;
+        const nowTs = Math.max(Date.now(), getLocalStreamsUpdatedAt(), Number(window.__LUMI_STREAMS_TS__ || 0));
+        setLocalStreamsUpdatedAt(nowTs);
+        try {
+          await rtdbWriteRow('streams_v1', nowTs, reason, {
+            updatedAt: nowTs,
+            reason,
+            streams: state.streams,
+          });
+        } catch (err) { console.error('[ADMIN PUSH STREAMS ERR]', reason, err); }
+        try {
+          const payload = {
+            updatedAt: nowTs,
+            streamsUpdatedAt: nowTs,
+            reason,
+            users: state.members,
+            streams: state.streams,
+            chatRooms: state.chatRooms,
+            deletedChatRooms: getDeletedChatRoomsMap(),
+            deletedSupportThreads: getDeletedSupportThreadsMap(),
+            deletedPurchases: getDeletedPurchasesMap(),
+            deletedWithdrawals: getDeletedWithdrawalsMap(),
+            deletedUsers: getDeletedUsersMap(),
+            supportThreads: state.supportThreads,
+            withdrawals: state.withdrawals,
+            purchases: state.purchases,
+            referralCodes: state.referralCodes,
+            liveChat: state.liveComments,
+          };
+          await rtdbWriteRow('main', nowTs, reason, payload);
+        } catch (err) { console.error('[ADMIN PUSH MAIN ERR]', reason, err); }
+      }
+
+      function pushSnapshotToCloud(reason = 'ADMIN_SYNC') {
+        __sbPendingPushReason = reason || __sbPendingPushReason || 'ADMIN_SYNC';
+        if (__sbPushDebounceTimer) {
+          clearTimeout(__sbPushDebounceTimer);
+        }
+        return new Promise((resolve) => {
+          __sbPushDebounceTimer = setTimeout(async () => {
+            __sbPushDebounceTimer = null;
+            const runReason = __sbPendingPushReason;
+            await flushSnapshotToCloudNow(runReason);
+            resolve(true);
+          }, 500);
+        });
+      }
+      function mergeUsersWithPresence(localUsers, remoteUsers) {
+        const localArr = Array.isArray(localUsers) ? localUsers : [];
+        const remoteArr = Array.isArray(remoteUsers) ? remoteUsers : [];
+        if (remoteArr.length === 0) return localArr;
+        const nowTs = Date.now();
+        const map = new Map();
+        localArr.forEach((u) => { if (u && u.id != null) map.set(String(u.id), u); });
+        remoteArr.forEach((ru) => {
+          if (!ru || ru.id == null) return;
+          const idKey = String(ru.id);
+          const lu = map.get(idKey) || {};
+          const lastSeen = Math.max(
+            Number(ru.lastSeenAt || ru.lastActiveAt) || 0,
+            Number(lu.lastSeenAt || lu.lastActiveAt) || 0
+          );
+          const isOnline = (lastSeen > 0 && (nowTs - lastSeen) <= MEMBER_ONLINE_WINDOW_MS);
+          map.set(idKey, {
+            ...lu,
+            ...ru,
+            lastSeenAt: lastSeen || ru.lastSeenAt || lu.lastSeenAt || 0,
+            lastActiveAt: lastSeen || ru.lastActiveAt || lu.lastActiveAt || 0,
+            online: isOnline,
+          });
+        });
+        const delUsers = getDeletedUsersMap();
+        return Array.from(map.values()).filter((u) => u && u.id != null && !delUsers[String(u.id)]);
+      }
+
+      function getDeletedUsersMap() {
+        const stored = readJSON(STORAGE_KEYS.DELETED_USERS, null);
+        const mem = (state && typeof state.deletedUsers === 'object' && state.deletedUsers) ? state.deletedUsers : {};
+        return { ...(stored && typeof stored === 'object' ? stored : {}), ...mem };
+      }
+
+      function setDeletedUsersMap(nextMap) {
+        const clean = (nextMap && typeof nextMap === 'object') ? nextMap : {};
+        state.deletedUsers = clean;
+        writeJSON(STORAGE_KEYS.DELETED_USERS, clean);
+      }
+
+      function getDeletedPurchasesMap() {
+        const stored = readJSON(STORAGE_KEYS.DELETED_PURCHASES, null);
+        const mem = (state && typeof state.deletedPurchases === 'object' && state.deletedPurchases) ? state.deletedPurchases : {};
+        return { ...(stored && typeof stored === 'object' ? stored : {}), ...mem };
+      }
+
+      function setDeletedPurchasesMap(nextMap) {
+        const clean = (nextMap && typeof nextMap === 'object') ? nextMap : {};
+        state.deletedPurchases = clean;
+        writeJSON(STORAGE_KEYS.DELETED_PURCHASES, clean);
+      }
+
+      function getDeletedWithdrawalsMap() {
+        const stored = readJSON(STORAGE_KEYS.DELETED_WITHDRAWALS, null);
+        const mem = (state && typeof state.deletedWithdrawals === 'object' && state.deletedWithdrawals) ? state.deletedWithdrawals : {};
+        return { ...(stored && typeof stored === 'object' ? stored : {}), ...mem };
+      }
+
+      function setDeletedWithdrawalsMap(nextMap) {
+        const clean = (nextMap && typeof nextMap === 'object') ? nextMap : {};
+        state.deletedWithdrawals = clean;
+        writeJSON(STORAGE_KEYS.DELETED_WITHDRAWALS, clean);
+      }
+
+            function getDeletedSupportThreadsMap() {
+        const stored = readJSON(STORAGE_KEYS.DELETED_SUPPORT_THREADS, null);
+        const mem = (state && typeof state.deletedSupportThreads === 'object' && state.deletedSupportThreads) ? state.deletedSupportThreads : {};
+        const merged = { ...(stored && typeof stored === 'object' ? stored : {}), ...mem };
+        const cleaned = {};
+        Object.keys(merged).forEach((k) => {
+          const key = String(k || '').trim();
+          if (!key) return;
+          const val = merged[k];
+          if (val === true || Number(val) > 0) {
+            cleaned[key] = Number(val) || Date.now();
+          }
+        });
+        return cleaned;
+      }
+
+      function markSupportThreadDeleted(threadId) {
+        if (!threadId) return;
+        const key = String(threadId).trim();
+        if (!key) return;
+        const map = getDeletedSupportThreadsMap();
+        map[key] = Date.now();
+        state.deletedSupportThreads = map;
+        writeJSON(STORAGE_KEYS.DELETED_SUPPORT_THREADS, map);
+      }
+
+      function mergeSupportThreadsAdmin(localThreads, remoteThreads) {
+        const deletedMap = getDeletedSupportThreadsMap();
+        const localArr = (Array.isArray(localThreads) ? localThreads : []).filter((t) => t && !deletedMap[String(t.threadId || `cs-${t.userId || 'guest'}`)]);
+        const remoteArr = (Array.isArray(remoteThreads) ? remoteThreads : []).filter((t) => t && !deletedMap[String(t.threadId || `cs-${t.userId || 'guest'}`)]);
+        if (remoteArr.length === 0) return localArr;
+        if (localArr.length === 0) return remoteArr;
+        const map = new Map();
+        const keyOf = (t) => String(t?.threadId || `cs-${t?.userId || 'guest'}`);
+        localArr.forEach((t) => { if (t) map.set(keyOf(t), t); });
+        remoteArr.forEach((rt) => {
+          if (!rt) return;
+          const k = keyOf(rt);
+          if (deletedMap[k]) return;
+          const lt = map.get(k);
+          if (!lt) {
+            map.set(k, rt);
+            return;
+          }
+          const lMsgs = Array.isArray(lt.messages) ? lt.messages : [];
+          const rMsgs = Array.isArray(rt.messages) ? rt.messages : [];
+          const useRemote = rMsgs.length >= lMsgs.length;
+          const primary = useRemote ? rMsgs : lMsgs;
+          const secondary = useRemote ? lMsgs : rMsgs;
+          const mergedMsgs = primary.map((m, i) => {
+            const sm = secondary[i];
+            if (!m) return sm;
+            if (!sm) return m;
+            return { ...m, read: Boolean(m.read || sm.read) };
+          });
+          const isActiveThread = state.activeSupportThreadId === k; saveAdminViewState();
+          map.set(k, {
+            ...lt,
+            ...rt,
+            unreadCount: isActiveThread ? 0 : Math.max(Number(rt.unreadCount) || 0, Number(lt.unreadCount) || 0),
+            messages: mergedMsgs,
+          });
+        });
+        return Array.from(map.values()).filter((t) => t && !deletedMap[keyOf(t)]);
+      }
+
+      function getDeletedChatRoomsMap() {
+        const stored = readJSON(STORAGE_KEYS.DELETED_CHAT_ROOMS, null);
+        const mem = (state && typeof state.deletedChatRooms === 'object' && state.deletedChatRooms) ? state.deletedChatRooms : {};
+        const merged = { ...(stored && typeof stored === 'object' ? stored : {}), ...mem };
+        const cleaned = {};
+        Object.keys(merged).forEach((k) => {
+          const key = String(k || '').trim();
+          if (!key) return;
+          const val = merged[k];
+          if (val === true || Number(val) > 0) {
+            cleaned[key] = Number(val) || Date.now();
+          }
+        });
+        return cleaned;
+      }
+
+      function markChatRoomDeleted(roomId) {
+        if (!roomId) return;
+        const key = String(roomId).trim();
+        if (!key) return;
+        const map = getDeletedChatRoomsMap();
+        map[key] = Date.now();
+        state.deletedChatRooms = map;
+        writeJSON(STORAGE_KEYS.DELETED_CHAT_ROOMS, map);
+      }
+
+      function clearChatRoomDeletedFlag(roomId) {
+        if (!roomId) return;
+        const key = String(roomId).trim();
+        if (!key) return;
+        const map = getDeletedChatRoomsMap();
+        if (Object.prototype.hasOwnProperty.call(map, key)) {
+          delete map[key];
+          state.deletedChatRooms = map;
+          writeJSON(STORAGE_KEYS.DELETED_CHAT_ROOMS, map);
+        }
+      }
+
+      function mergeChatRoomsSmart(localRooms, remoteRooms) {
+        const deletedMap = getDeletedChatRoomsMap();
+        const localArr = Array.isArray(localRooms) ? localRooms : [];
+        const remoteArr = Array.isArray(remoteRooms) ? remoteRooms : [];
+        const map = new Map();
+        localArr.forEach((r) => {
+          if (!r || !r.id) return;
+          const key = String(r.id);
+          if (deletedMap[key]) return;
+          map.set(key, { ...r, messages: Array.isArray(r.messages) ? [...r.messages] : [] });
+        });
+        remoteArr.forEach((rr) => {
+          if (!rr || !rr.id) return;
+          const key = String(rr.id);
+          if (deletedMap[key]) return;
+          const lr = map.get(key);
+          if (!lr) {
+            map.set(key, { ...rr, messages: Array.isArray(rr.messages) ? [...rr.messages] : [] });
+            return;
+          }
+          const lMsgs = Array.isArray(lr.messages) ? lr.messages : [];
+          const rMsgs = Array.isArray(rr.messages) ? rr.messages : [];
+          const msgMap = new Map();
+          [...rMsgs, ...lMsgs].forEach((m) => {
+            if (!m) return;
+            const normalizedMsg = {
+              ...m,
+              id: m.id ? String(m.id) : `msg-${m.senderId || 'u'}-${m.time || ''}-${encodeURIComponent(String(m.text || '').slice(0, 32))}`,
+            };
+            const mKey = String(normalizedMsg.id);
+            if (!msgMap.has(mKey)) msgMap.set(mKey, normalizedMsg);
+          });
+          map.set(key, {
+            ...rr,
+            ...lr,
+            messages: Array.from(msgMap.values()),
+          });
+        });
+        return Array.from(map.values()).filter((r) => r && r.id && !deletedMap[String(r.id)]);
+      }
+
+      function mergePurchasesSmart(localOrders, remoteOrders) {
+        const localArr = Array.isArray(localOrders) ? localOrders : [];
+        const remoteArr = Array.isArray(remoteOrders) ? remoteOrders : [];
+        const map = new Map();
+        remoteArr.forEach((o) => { if (o && o.id) map.set(String(o.id), { ...o }); });
+        localArr.forEach((lo) => {
+          if (!lo || !lo.id) return;
+          const key = String(lo.id);
+          const ro = map.get(key);
+          if (!ro) {
+            map.set(key, { ...lo });
+          } else {
+            const finalStatus = (lo.status && lo.status !== 'pending') ? lo.status : (ro.status || lo.status || 'pending');
+            map.set(key, { ...ro, ...lo, status: finalStatus });
+          }
+        });
+        return Array.from(map.values()).sort((a, b) => String(b.id).localeCompare(String(a.id)));
+      }
+
+      function mergeWithdrawalsSmart(localList, remoteList) {
+        const localArr = Array.isArray(localList) ? localList : [];
+        const remoteArr = Array.isArray(remoteList) ? remoteList : [];
+        const map = new Map();
+        remoteArr.forEach((w) => { if (w && w.id) map.set(String(w.id), { ...w }); });
+        localArr.forEach((lw) => {
+          if (!lw || !lw.id) return;
+          const key = String(lw.id);
+          const rw = map.get(key);
+          if (!rw) {
+            map.set(key, { ...lw });
+          } else {
+            const isLocalDone = lw.status && !['待機', '대기', 'pending'].includes(lw.status);
+            map.set(key, isLocalDone ? { ...rw, ...lw } : { ...lw, ...rw });
+          }
+        });
+        return Array.from(map.values()).sort((a, b) => String(b.id).localeCompare(String(a.id)));
+      }
+
+      function isWithdrawalEditingActive() {
+        const activeEl = document.activeElement;
+        if (activeEl && activeEl.closest && activeEl.closest('#withdrawalsListContainer')) {
+          return true;
+        }
+        if (state.editingWithdrawalIds && state.editingWithdrawalIds.size > 0) {
+          return true;
+        }
+        if (state._withdrawalEditHoldUntil && Date.now() < state._withdrawalEditHoldUntil) {
+          return true;
+        }
+        return false;
+      }
+
+      function isAdminUserTypingInProtectedZone() {
+        if (isWithdrawalEditingActive()) return true;
+        const activeEl = document.activeElement;
+        if (!activeEl || !['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName)) return false;
+        if (!activeEl.closest) return false;
+        return Boolean(
+          activeEl.closest('#membersListContainer') ||
+          activeEl.closest('#withdrawalsListContainer') ||
+          activeEl.closest('#sec-chatrooms') ||
+          activeEl.closest('#purchasesListContainer')
+        );
+      }
+
+      function applyCloudSnapshot(snap) {
+        if (!snap || typeof snap !== 'object') return;
+        const now = Date.now();
+        if (state.localMutationLockUntil && now < state.localMutationLockUntil) return;
+
+        const ts = Number(snap.updatedAt) || 0;
+        const prevTs = Number(state.lastRemoteSnapshotTs) || 0;
+        if (ts && prevTs && ts < prevTs - 2000) return;
+        if (ts && ts > prevTs) state.lastRemoteSnapshotTs = ts;
+
+        if (snap.deletedUsers && typeof snap.deletedUsers === 'object') {
+          setDeletedUsersMap({ ...getDeletedUsersMap(), ...snap.deletedUsers });
+        }
+        if (snap.deletedPurchases && typeof snap.deletedPurchases === 'object') {
+          setDeletedPurchasesMap({ ...getDeletedPurchasesMap(), ...snap.deletedPurchases });
+        }
+        if (snap.deletedWithdrawals && typeof snap.deletedWithdrawals === 'object') {
+          setDeletedWithdrawalsMap({ ...getDeletedWithdrawalsMap(), ...snap.deletedWithdrawals });
+        }
+        const delUsersMap = getDeletedUsersMap();
+        if (Array.isArray(snap.users) && snap.users.length > 0) {
+          const mergedUsers = mergeUsersWithPresence(state.members, snap.users).filter((u) => u && u.id != null && !delUsersMap[String(u.id)]);
+          writeJSON(STORAGE_KEYS.USERS, mergedUsers);
+          writeJSON(STORAGE_KEYS.LEGACY_USERS, mergedUsers);
+          state.members = mergedUsers;
+        } else if (Object.keys(delUsersMap).length > 0) {
+          const filteredUsers = (Array.isArray(state.members) ? state.members : []).filter((u) => u && u.id != null && !delUsersMap[String(u.id)]);
+          writeJSON(STORAGE_KEYS.USERS, filteredUsers);
+          writeJSON(STORAGE_KEYS.LEGACY_USERS, filteredUsers);
+          state.members = filteredUsers;
+        }
+        if (Array.isArray(snap.streams) && snap.streams.length > 0) writeStreams(snap.streams, Number(snap.streamsUpdatedAt || snap.updatedAt) || Date.now());
+        if (snap.deletedSupportThreads && typeof snap.deletedSupportThreads === 'object') {
+          const mergedDelSup = { ...getDeletedSupportThreadsMap(), ...snap.deletedSupportThreads };
+          state.deletedSupportThreads = mergedDelSup;
+          writeJSON(STORAGE_KEYS.DELETED_SUPPORT_THREADS, mergedDelSup);
+        }
+        if (snap.deletedChatRooms && typeof snap.deletedChatRooms === 'object') {
+          const mergedDel = { ...getDeletedChatRoomsMap(), ...snap.deletedChatRooms };
+          state.deletedChatRooms = mergedDel;
+          writeJSON(STORAGE_KEYS.DELETED_CHAT_ROOMS, mergedDel);
+        }
+        if (Array.isArray(snap.chatRooms)) {
+          const mergedRooms = mergeChatRoomsSmart(state.chatRooms, snap.chatRooms);
+          writeChatRooms(mergedRooms);
+        }
+        if (Array.isArray(snap.supportThreads)) {
+          const mergedThreads = mergeSupportThreadsAdmin(state.supportThreads, snap.supportThreads);
+          writeSupportThreads(mergedThreads);
+        }
+        if (Array.isArray(snap.withdrawals)) { const __delW = getDeletedWithdrawalsMap(); snap.withdrawals = snap.withdrawals.filter((w) => w && w.id && !__delW[String(w.id)]);
+          const mergedW = mergeWithdrawalsSmart(state.withdrawals, snap.withdrawals);
+          writeJSON(STORAGE_KEYS.WITHDRAWALS, mergedW);
+        }
+        if (Array.isArray(snap.purchases)) { const __delP = getDeletedPurchasesMap(); snap.purchases = snap.purchases.filter((o) => o && o.id && !__delP[String(o.id)]);
+          const mergedOrders = mergePurchasesSmart(state.purchases, snap.purchases);
+          writePurchases(mergedOrders);
+        }
+        if (Array.isArray(snap.referralCodes)) writeJSON(STORAGE_KEYS.REFERRAL_CODES, snap.referralCodes);
+        if (Array.isArray(snap.liveChat) && snap.liveChat.length > 0) writeLiveComments(snap.liveChat);
+
+        loadData(true);
+        renderChrome();
+        if (!isAdminUserTypingInProtectedZone()) {
+          renderActiveSection();
+        }
+      }
+
+            async function pullCloudOnce() {
+        const base = getRtdbRootUrl();
+        if (!base) return;
+        if (window.__LUMI_ADMIN_PULLING__) return;
+        window.__LUMI_ADMIN_PULLING__ = true;
+        const localTs = Math.max(getLocalStreamsUpdatedAt(), Number(window.__LUMI_STREAMS_TS__ || 0));
+        const locked = Boolean(state.localMutationLockUntil && Date.now() < state.localMutationLockUntil);
+        try {
+          try {
+            const sRow = await rtdbReadRow('streams_v1');
+            const sData = sRow && sRow.payload && typeof sRow.payload === 'object' ? sRow.payload : null;
+            const remoteTs = Number((sData && sData.updatedAt) || (sRow && sRow.updated_at)) || 0;
+            if (sData && Array.isArray(sData.streams) && sData.streams.length > 0) {
+              if (!locked && remoteTs > localTs + 500) {
+                writeStreams(sData.streams, remoteTs);
+                state.streams = sData.streams;
+                if (!state.editingStreamId) renderStreamsSection();
+                renderChrome();
+              } else if (Array.isArray(state.streams) && state.streams.length > 0 && localTs > remoteTs) {
+                rtdbWriteRow('streams_v1', localTs, 'LOCAL_REPAIR', { updatedAt: localTs, reason: 'LOCAL_REPAIR', streams: state.streams }).catch(() => {});
+              }
+            } else if (!locked && Array.isArray(state.streams) && state.streams.length > 0 && localTs > 0) {
+              rtdbWriteRow('streams_v1', localTs, 'LOCAL_SEED', { updatedAt: localTs, reason: 'LOCAL_SEED', streams: state.streams }).catch(() => {});
+            }
+          } catch (err) {}
+          try {
+            const mRow = await rtdbReadRow('main');
+            const data = mRow && mRow.payload && typeof mRow.payload === 'object' ? mRow.payload : null;
+            if (data) applyCloudSnapshot(data);
+          } catch (err) {}
+        } finally {
+          window.__LUMI_ADMIN_PULLING__ = false;
+        }
+      }
+
+      function connectCloudSync() {
+        if (state.cloudEventSource) {
+          try { state.cloudEventSource.close(); } catch (err) {}
+          state.cloudEventSource = null;
+        }
+        if (state.cloudPollTimer) {
+          try { clearInterval(state.cloudPollTimer); } catch (err) {}
+          state.cloudPollTimer = null;
+        }
+        const base = getRtdbRootUrl();
+        if (!base) return;
+        pullCloudOnce();
+        state.cloudPollTimer = setInterval(pullCloudOnce, 2500);
+      }
+
+      function broadcastUpdate(type, payload = {}) {
+        state.localMutationLockUntil = Date.now() + 1200;
+        state.lastRemoteSnapshotTs = 0;
+        try {
+          if (syncChannel) syncChannel.postMessage({ source: 'admin', type, payload, ts: Date.now() });
+        } catch (err) {}
+        pushSnapshotToCloud(type);
+      }
+
+      function compressImageFile(file, maxW, maxH, quality = 0.65) {
+        return new Promise((resolve) => {
+          if (!file || !file.type || !file.type.startsWith('image/')) { resolve(''); return; }
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              let w = img.width || maxW;
+              let h = img.height || maxH;
+              if (w > maxW || h > maxH) {
+                const ratio = Math.min(maxW / w, maxH / h);
+                w = Math.max(1, Math.round(w * ratio));
+                h = Math.max(1, Math.round(h * ratio));
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) { resolve(''); return; }
+              ctx.drawImage(img, 0, 0, w, h);
+              try {
+                let dataUrl = canvas.toDataURL('image/jpeg', quality);
+                if (dataUrl.length > 26000) {
+                  const scale = 0.7;
+                  canvas.width = Math.max(1, Math.round(w * scale));
+                  canvas.height = Math.max(1, Math.round(h * scale));
+                  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                  dataUrl = canvas.toDataURL('image/jpeg', 0.48);
+                }
+                resolve(dataUrl);
+              } catch (err) {
+                resolve('');
+              }
+            };
+            img.onerror = () => resolve('');
+            img.src = String(ev.target?.result || '');
+          };
+          reader.onerror = () => resolve('');
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function loadData(notifyNewInquiry = false) {
+        const savedCloud = readJSON(STORAGE_KEYS.CLOUD_CONFIG, null);
+        const rawDb = savedCloud && typeof savedCloud === 'object' ? String(savedCloud.databaseUrl || '').trim().replace(/\/+$/, '') : '';
+                        const cleanDb = (rawDb && !rawDb.includes('.supabase.co')) ? rawDb : DEFAULT_FIREBASE_URL;
+        state.cloudConfig = {
+          databaseUrl: cleanDb,
+          channel: (savedCloud && typeof savedCloud === 'object' && String(savedCloud.channel || '').trim()) || DEFAULT_SYNC_CHANNEL,
+        };
+        writeJSON(STORAGE_KEYS.CLOUD_CONFIG, state.cloudConfig);
+
+        let admins = readJSON(STORAGE_KEYS.ADMIN_ACCOUNTS, null);
+        if (!Array.isArray(admins) || admins.length === 0) {
+          admins = [{ id: 'admin', password: '1111', name: '총괄 관리자', role: 'SUPER', createdAt: '2026-01-01 00:00' }];
+          writeJSON(STORAGE_KEYS.ADMIN_ACCOUNTS, admins);
+        }
+        state.adminAccounts = admins;
+
+        try {
+          const sessRaw = sessionStorage.getItem(STORAGE_KEYS.ADMIN_SESSION);
+          if (sessRaw) {
+            const parsed = JSON.parse(sessRaw);
+            if (parsed && parsed.id) state.activeAdmin = parsed;
+          }
+        } catch (err) {}
+
+        let members = readJSON(STORAGE_KEYS.USERS, null) || readJSON(STORAGE_KEYS.LEGACY_USERS, null);
+        if (!Array.isArray(members) || members.length === 0) {
+          members = [{
+            name: 'テスト会員', nickname: 'ルミテスト', id: '111', password: '111',
+            phone: '090-1111-1111', referralCode: '111111', agreedAll: true,
+            hearts: 50000, grade: 'VIP', createdAt: '2026-01-01T00:00:00.000Z',
+          }];
+          writeJSON(STORAGE_KEYS.USERS, members);
+          writeJSON(STORAGE_KEYS.LEGACY_USERS, members);
+        }
+        const nowTs = Date.now();
+        state.members = members.map((m) => {
+          if (!m) return m;
+          const lastTs = Number(m.lastSeenAt || m.lastActiveAt) || 0;
+          return { ...m, online: lastTs > 0 && (nowTs - lastTs) <= MEMBER_ONLINE_WINDOW_MS };
+        });
+
+        let codes = readJSON(STORAGE_KEYS.REFERRAL_CODES, null);
+        if (!Array.isArray(codes) || codes.length === 0) {
+          codes = [{ code: '111111', memo: '기본 테스트 코드', status: 'unused', usedBy: null, createdAt: formatDateTimeNow() }];
+          writeJSON(STORAGE_KEYS.REFERRAL_CODES, codes);
+        }
+        state.referralCodes = codes;
+
+        state.purchases = readJSON(STORAGE_KEYS.PURCHASES, null) || readJSON(STORAGE_KEYS.LEGACY_PURCHASES, null) || readJSON(STORAGE_KEYS.ORDERS_ALIAS, []);
+        state.withdrawals = readJSON(STORAGE_KEYS.WITHDRAWALS, []);
+        state.deletedSupportThreads = getDeletedSupportThreadsMap();
+        const delSupMap = state.deletedSupportThreads;
+        state.supportThreads = readSupportThreads().filter((t) => t && !delSupMap[String(t.threadId || `cs-${t.userId || 'guest'}`)]);
+        if (state.supportThreads.length > 0 && !state.activeSupportThreadId) {
+          state.activeSupportThreadId = state.supportThreads[0].threadId; saveAdminViewState();
+        }
+
+        let totalUserMsgs = 0;
+        let latestUserMsg = null;
+        state.supportThreads.forEach((t) => {
+          (t.messages || []).forEach((m) => {
+            if (m.sender === 'user') {
+              totalUserMsgs += 1;
+              latestUserMsg = { sender: t.userName || t.userId || '회원', threadId: t.threadId, text: m.text || (m.image ? '[사진 첨부]' : '') };
+            }
+          });
+        });
+
+        if (notifyNewInquiry && state.lastTotalUserSupportMsgs > 0 && totalUserMsgs > state.lastTotalUserSupportMsgs && latestUserMsg) {
+          playInquiryChime();
+          const banner = byId('quickInquiryBanner');
+          if (banner && state.activeAdmin) {
+            if (byId('quickInquirySender')) byId('quickInquirySender').textContent = latestUserMsg.sender;
+            if (byId('quickInquiryJpText')) byId('quickInquiryJpText').textContent = latestUserMsg.text;
+            if (byId('quickInquiryKoText')) byId('quickInquiryKoText').textContent = translateJapaneseToKorean(latestUserMsg.text);
+            banner.setAttribute('data-thread-id', latestUserMsg.threadId);
+            banner.classList.remove('hidden');
+          }
+        }
+        state.lastTotalUserSupportMsgs = totalUserMsgs;
+
+        state.deletedChatRooms = getDeletedChatRoomsMap();
+        const delMap = state.deletedChatRooms;
+        const rawStoredRooms = readJSON(STORAGE_KEYS.CHAT_ROOMS, null) || readJSON(STORAGE_KEYS.LEGACY_CHAT_ROOMS, null);
+        let rooms;
+        if (Array.isArray(rawStoredRooms)) {
+          rooms = rawStoredRooms.filter((r) => r && r.id && !delMap[String(r.id)]);
+        } else {
+          rooms = [{
+            id: 'room-111', title: 'ID [111] 様専用 1:1 ルーム', allowedId: '111',
+            bio: 'ログインIDが「111」の会員様専用の1:1チャットルームです。',
+            messages: [{ sender: 'LUMI 運営', senderId: 'admin', time: '21:00', text: 'ID [111] 様専用ルームへようこそ。ご用件をお送りください。' }],
+          }].filter((r) => !delMap[String(r.id)]);
+          writeChatRooms(rooms);
+        }
+        state.chatRooms = rooms;
+        if (state.activeRoomId && !state.chatRooms.some((r) => String(r.id) === String(state.activeRoomId))) {
+          state.activeRoomId = state.chatRooms.length > 0 ? state.chatRooms[0].id : null; saveAdminViewState();
+        }
+        if (state.chatRooms.length > 0 && !state.activeRoomId) state.activeRoomId = state.chatRooms[0].id; saveAdminViewState();
+
+        let streams = Array.isArray(window.__LUMI_MEMORY_STREAMS__) && window.__LUMI_MEMORY_STREAMS__.length > 0
+          ? window.__LUMI_MEMORY_STREAMS__
+          : (readJSON(STORAGE_KEYS.STREAMS, null) || readJSON(STORAGE_KEYS.STREAMS_ALIAS, null));
+        if (!Array.isArray(streams) || streams.length === 0) {
+          streams = [{
+            id: 'ch-101', title: '銀座ナイトラウンジ｜今夜のスペシャル対談ライブ', streamer: 'アリア (ARIA)',
+            category: 'talk', categoryLabel: 'プレミアムトーク', viewers: 3840, status: 'live', isLive: true,
+            tags: ['ラグジュアリー', '生配信'], description: '東京・銀座から届けるプレミアムトーク＆リクエストセッション。',
+            thumbnail: 'https://placehold.co/800x450/0A0A0A/FFFFFF?text=LUMI+LIVE+%7C+GINZA+TALK',
+            avatar: 'https://placehold.co/120x120/0A0A0A/FFFFFF?text=A',
+          }];
+          writeStreams(streams);
+        }
+        state.streams = streams;
+
+        let comments = readJSON(STORAGE_KEYS.LIVE_CHAT, null) || readJSON(STORAGE_KEYS.LIVE_CHAT_ALIAS, null);
+        if (!Array.isArray(comments) || comments.length === 0) {
+          comments = [{ sender: 'ルミ案内', time: '22:00', text: 'LUMI LIVE 配信ステージへようこそ。' }];
+          writeLiveComments(comments);
+        }
+        state.liveComments = comments;
+        state.activityLog = readJSON(STORAGE_KEYS.ACTIVITY_LOG, []);
+        const savedAdm = restoreAdminViewState();
+        if (savedAdm) {
+          if (savedAdm.activeSection && Object.prototype.hasOwnProperty.call(SECTION_TITLES, savedAdm.activeSection)) {
+            state.activeSection = savedAdm.activeSection;
+          }
+          if (savedAdm.activeSupportThreadId && state.supportThreads.some((t) => t.threadId === savedAdm.activeSupportThreadId)) {
+            state.activeSupportThreadId = savedAdm.activeSupportThreadId; saveAdminViewState();
+          }
+          if (savedAdm.activeRoomId && state.chatRooms.some((r) => String(r.id) === String(savedAdm.activeRoomId))) {
+            state.activeRoomId = savedAdm.activeRoomId; saveAdminViewState();
+          }
+        }
+      }
+
+      function syncMemberHearts(userId, newHearts) {
+        const clamped = Math.max(0, Number(newHearts) || 0);
+        state.members = state.members.map((m) => (String(m.id) === String(userId) ? { ...m, hearts: clamped } : m));
+        writeJSON(STORAGE_KEYS.USERS, state.members);
+        writeJSON(STORAGE_KEYS.LEGACY_USERS, state.members);
+        const sess = readJSON(STORAGE_KEYS.SESSION, null);
+        if (sess && String(sess.id) === String(userId)) {
+          sess.hearts = clamped;
+          writeJSON(STORAGE_KEYS.SESSION, sess);
+          writeJSON(STORAGE_KEYS.LEGACY_SESSION, sess);
+          writeJSON(STORAGE_KEYS.HEARTS, clamped);
+        }
+      }
+
+      function grantHeartsToMember(userId, amount, reasonLabel) {
+        const addAmt = Number(amount) || 0;
+        if (addAmt <= 0) return false;
+        const target = state.members.find((m) => String(m.id) === String(userId));
+        if (!target) {
+          showToast(`회원 ID [${userId}] 를 찾을 수 없습니다.`);
+          return false;
+        }
+        const nextHearts = (Number(target.hearts) || 0) + addAmt;
+        syncMemberHearts(target.id, nextHearts);
+        appendActivityLog(`회원 [${target.id}]에게 ${formatNum(addAmt)} 하트 지급 (${reasonLabel})`);
+        broadcastUpdate('MEMBER_HEARTS_UPDATED', { userId: target.id, hearts: nextHearts, pointsAdded: addAmt });
+        flushSnapshotToCloudNow('MEMBER_HEARTS_UPDATED');
+        return true;
+      }
+
+      function switchAdminSection(secName) {
+        state.activeSection = secName;
+        saveAdminViewState();
+        if (byId('activeSectionSubtitle')) byId('activeSectionSubtitle').textContent = SECTION_TITLES[secName] || '관리자 센터';
+        document.querySelectorAll('.admin-section').forEach((sec) => {
+          sec.classList.toggle('hidden', sec.id !== `sec-${secName}`);
+        });
+        renderChrome();
+        renderActiveSection();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) {}
+      }
+
+      function renderChrome() {
+        const pendingPurchases = state.purchases.filter((p) => p.status === 'pending').length;
+        const pendingWithdrawals = state.withdrawals.filter((w) => !w.status || w.status === '待機' || w.status === '대기' || w.status === 'pending').length;
+        const unreadSupport = state.supportThreads.reduce((sum, t) => sum + (Number(t.unreadCount) || 0), 0);
+        const liveCount = state.streams.filter((s) => String(s.status || 'live').toLowerCase() !== 'ended' && s.isLive !== false).length;
+
+        if (byId('badgeMemberCount')) byId('badgeMemberCount').textContent = String(state.members.length);
+        if (byId('badgePendingPurchases')) byId('badgePendingPurchases').textContent = String(pendingPurchases);
+        if (byId('badgePendingWithdrawals')) byId('badgePendingWithdrawals').textContent = String(pendingWithdrawals);
+        if (byId('badgeUnreadSupport')) byId('badgeUnreadSupport').textContent = String(unreadSupport);
+        if (byId('badgeLiveStreams')) byId('badgeLiveStreams').textContent = String(liveCount);
+
+        if (byId('drawerAdminProfile') && state.activeAdmin) {
+          byId('drawerAdminProfile').innerHTML = `
+            <p class="font-extrabold text-[#0A0A0A]">${escapeHtml(state.activeAdmin.name || state.activeAdmin.id)}</p>
+            <p class="font-mono text-[11px] text-[#525252]">ID: ${escapeHtml(state.activeAdmin.id)}</p>
+          `;
+        }
+
+        document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
+          const isActive = btn.getAttribute('data-section') === state.activeSection;
+          btn.className = `admin-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+            isActive ? 'bg-[#0A0A0A] text-white' : 'text-[#0A0A0A] hover:bg-[#FAFAFA]'
+          }`;
+        });
+      }
+
+      function renderActiveSection() {
+        switch (state.activeSection) {
+          case 'overview': renderOverview(); break;
+          case 'members': renderMembers(); break;
+          case 'referrals': renderReferrals(); break;
+          case 'purchases': renderPurchases(); break;
+          case 'withdrawals': renderWithdrawals(); break;
+          case 'support': renderSupportSection(); break;
+          case 'chatrooms': renderChatRoomsSection(); break;
+          case 'streams': renderStreamsSection(); break;
+          case 'comments': renderCommentsSection(); break;
+          default: renderOverview();
+        }
+      }
+
+      function renderOverview() {
+        const pendingPurchases = state.purchases.filter((p) => p.status === 'pending').length;
+        const pendingWithdrawals = state.withdrawals.filter((w) => !w.status || w.status === '待機' || w.status === '대기' || w.status === 'pending').length;
+        const unreadSupport = state.supportThreads.reduce((sum, t) => sum + (Number(t.unreadCount) || 0), 0);
+        const liveCount = state.streams.filter((s) => String(s.status || 'live').toLowerCase() !== 'ended' && s.isLive !== false).length;
+
+        if (byId('kpiMembers')) byId('kpiMembers').textContent = formatNum(state.members.length);
+        if (byId('kpiPurchases')) byId('kpiPurchases').textContent = formatNum(pendingPurchases);
+        if (byId('kpiWithdrawals')) byId('kpiWithdrawals').textContent = formatNum(pendingWithdrawals);
+        if (byId('kpiSupport')) byId('kpiSupport').textContent = formatNum(unreadSupport);
+        if (byId('kpiLiveStreams')) byId('kpiLiveStreams').textContent = formatNum(liveCount);
+
+        const accContainer = byId('adminAccountsListContainer');
+        if (accContainer) {
+          accContainer.innerHTML = state.adminAccounts.map((acc) => {
+            const isSuper = acc.id === 'admin';
+            const isSelf = state.activeAdmin && state.activeAdmin.id === acc.id;
+            return `
+              <div class="py-3 flex items-center justify-between gap-2">
+                <div>
+                  <p class="font-extrabold text-[#0A0A0A]">${escapeHtml(acc.name)} <span class="font-mono text-[#525252]">(${escapeHtml(acc.id)})</span></p>
+                  <p class="text-[11px] text-[#8A8A8A]">생성일: ${escapeHtml(acc.createdAt || '-')}</p>
+                </div>
+                ${
+                  isSuper || isSelf
+                    ? `<span class="px-2.5 py-0.5 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-[10px] font-bold text-[#525252]">${isSuper ? '기본계정' : '접속중'}</span>`
+                    : `<button type="button" data-del-admin="${escapeHtml(acc.id)}" class="del-admin-btn h-8 px-3 rounded-full border border-[#E5E5E5] hover:border-[#D92638] text-[11px] font-bold text-[#D92638] cursor-pointer">삭제</button>`
+                }
+              </div>
+            `;
+          }).join('');
+          accContainer.querySelectorAll('.del-admin-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const targetId = btn.getAttribute('data-del-admin');
+              state.adminAccounts = state.adminAccounts.filter((a) => a.id !== targetId);
+              writeJSON(STORAGE_KEYS.ADMIN_ACCOUNTS, state.adminAccounts);
+              appendActivityLog(`관리자 계정 [${targetId}] 삭제`);
+              renderOverview();
+              showToast('관리자 계정을 삭제했습니다.');
+            });
+          });
+        }
+
+        const logContainer = byId('activityLogContainer');
+        if (logContainer) {
+          logContainer.innerHTML = state.activityLog.length === 0
+            ? `<p class="text-[#8A8A8A] py-6 text-center">기록된 운영 로그가 없습니다.</p>`
+            : state.activityLog.map((item) => `
+                <div class="rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] p-3">
+                  <p class="font-bold text-[#0A0A0A]">${escapeHtml(item.summary)}</p>
+                  <p class="font-num text-[10px] text-[#8A8A8A] mt-0.5">${escapeHtml(item.time)}</p>
+                </div>
+              `).join('');
+        }
+      }
+
+      const MEMBER_ONLINE_WINDOW_MS = 20000;
+      function isMemberOnlineNow(member) {
+        if (!member) return false;
+        const lastTs = Number(member.lastSeenAt || member.lastActiveAt) || 0;
+        return lastTs > 0 && (Date.now() - lastTs) <= MEMBER_ONLINE_WINDOW_MS;
+      }
+
+      function markThreadUserMessagesRead(thread) {
+        if (!thread || !Array.isArray(thread.messages)) return false;
+        let changed = false;
+        thread.messages = thread.messages.map((m) => {
+          if (m && m.sender === 'user' && !m.read) {
+            changed = true;
+            return { ...m, read: true };
+          }
+          return m;
+        });
+        if (thread.unreadCount) {
+          thread.unreadCount = 0;
+          changed = true;
+        }
+        return changed;
+      }
+
+      function renderMembers() {
+        const container = byId('membersListContainer');
+        if (!container) return;
+        const q = (state.memberSearch || '').trim().toLowerCase();
+        const filtered = state.members.filter((m) => {
+          if (!q) return true;
+          return `${m.name || ''} ${m.nickname || ''} ${m.id || ''} ${m.phone || ''} ${m.referralCode || ''}`.toLowerCase().includes(q);
+        });
+        if (filtered.length === 0) {
+          container.innerHTML = `<div class="rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-8 text-center text-xs text-[#8A8A8A]">일치하는 회원이 없습니다.</div>`;
+          return;
+        }
+        container.innerHTML = filtered.map((m) => {
+          const tierSelectHtml = TIER_OPTIONS.map((t) => `<option value="${escapeHtml(t)}" ${(m.grade || '一般') === t ? 'selected' : ''}>${escapeHtml(t)}</option>`).join('');
+          return `
+            <div class="rounded-2xl border border-[#E5E5E5] bg-white p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+              <div class="space-y-1 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-mono text-sm font-extrabold text-[#0A0A0A]">ID: ${escapeHtml(m.id)}</span>
+                  <span class="font-bold text-[#0A0A0A]">${escapeHtml(m.nickname || '-')} (${escapeHtml(m.name || '-')})</span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#0A0A0A] text-white text-[10px] font-bold">${escapeHtml(m.grade || '一般')}</span>
+                  ${isMemberOnlineNow(m) ? `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#10B981] text-[#047857] text-[10px] font-extrabold"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>온라인</span>` : `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F5F5F5] border border-[#E5E5E5] text-[#737373] text-[10px] font-bold"><span class="w-1.5 h-1.5 rounded-full bg-[#A3A3A3]"></span>오프라인</span>`}
+                </div>
+                <p class="text-[#525252]">연락처: <span class="font-num">${escapeHtml(m.phone || '-')}</span> · 추천코드: <span class="font-mono">${escapeHtml(m.referralCode || '-')}</span></p>
+                <p class="font-num text-xs font-extrabold text-[#0A0A0A]">보유 하트: ${formatNum(m.hearts)} ♥</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <select data-tier-id="${escapeHtml(m.id)}" class="member-tier-select h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] font-bold cursor-pointer">${tierSelectHtml}</select>
+                <input type="number" data-adj-input="${escapeHtml(m.id)}" placeholder="하트 수량" class="w-28 h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] font-num focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+                <button type="button" data-adj-add="${escapeHtml(m.id)}" class="adj-add-btn h-9 px-3 rounded-full bg-[#0A0A0A] text-white font-bold cursor-pointer">+ 지급</button>
+                <button type="button" data-adj-sub="${escapeHtml(m.id)}" class="adj-sub-btn h-9 px-3 rounded-full border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] font-bold cursor-pointer">- 차감</button>
+                <button type="button" data-del-member="${escapeHtml(m.id)}" class="del-member-btn h-9 px-3 rounded-full border border-[#E5E5E5] hover:border-[#D92638] text-[#D92638] font-bold cursor-pointer">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.member-tier-select').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            const uid = sel.getAttribute('data-tier-id');
+            const grade = sel.value;
+            state.members = state.members.map((item) => (String(item.id) === String(uid) ? { ...item, grade } : item));
+            writeJSON(STORAGE_KEYS.USERS, state.members);
+            writeJSON(STORAGE_KEYS.LEGACY_USERS, state.members);
+            const sess = readJSON(STORAGE_KEYS.SESSION, null);
+            if (sess && String(sess.id) === String(uid)) {
+              sess.grade = grade;
+              writeJSON(STORAGE_KEYS.SESSION, sess);
+              writeJSON(STORAGE_KEYS.LEGACY_SESSION, sess);
+            }
+            appendActivityLog(`회원 [${uid}] 등급을 ${grade}(으)로 변경`);
+            broadcastUpdate('MEMBER_GRADE_UPDATED', { userId: uid, grade });
+            showToast(`회원 [${uid}] 등급이 ${grade}(으)로 변경되었습니다.`);
+          });
+        });
+
+        container.querySelectorAll('.adj-add-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const uid = btn.getAttribute('data-adj-add');
+            const inp = container.querySelector(`[data-adj-input="${uid}"]`);
+            const amt = Number(inp?.value) || 0;
+            if (amt > 0 && grantHeartsToMember(uid, amt, '관리자 수동 지급')) {
+              if (inp) inp.value = '';
+              renderMembers();
+              renderChrome();
+            }
+          });
+        });
+
+        container.querySelectorAll('.adj-sub-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const uid = btn.getAttribute('data-adj-sub');
+            const inp = container.querySelector(`[data-adj-input="${uid}"]`);
+            const amt = Number(inp?.value) || 0;
+            if (amt <= 0) return;
+            const target = state.members.find((item) => String(item.id) === String(uid));
+            if (!target) return;
+            const next = Math.max(0, (Number(target.hearts) || 0) - amt);
+            syncMemberHearts(uid, next);
+            appendActivityLog(`회원 [${uid}] 하트 ${formatNum(amt)} 차감`);
+            broadcastUpdate('MEMBER_HEARTS_UPDATED', { userId: uid, hearts: next });
+            if (inp) inp.value = '';
+            renderMembers();
+            showToast(`회원 [${uid}] 하트가 ${formatNum(amt)} 차감되었습니다.`);
+          });
+        });
+
+        container.querySelectorAll('.del-member-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const uid = btn.getAttribute('data-del-member');
+            if (!uid) return;
+            if (!confirm(`회원 [${uid}] 계정을 삭제하시겠습니까?`)) return;
+            const nextDel = { ...getDeletedUsersMap(), [String(uid)]: Date.now() };
+            setDeletedUsersMap(nextDel);
+            state.members = state.members.filter((item) => String(item.id) !== String(uid));
+            writeJSON(STORAGE_KEYS.USERS, state.members);
+            writeJSON(STORAGE_KEYS.LEGACY_USERS, state.members);
+            appendActivityLog(`회원 [${uid}] 삭제`);
+            broadcastUpdate('MEMBER_DELETED', { userId: uid });
+            renderMembers();
+            renderChrome();
+            showToast(`회원 [${uid}] 삭제 완료`);
+          });
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', () => {
+        const addMemberForm = byId('addMemberForm');
+        if (addMemberForm && !addMemberForm.dataset.bound) {
+          addMemberForm.dataset.bound = '1';
+          addMemberForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const uid = (byId('newMemberIdInput')?.value || '').trim();
+            const nick = (byId('newMemberNickInput')?.value || '').trim();
+            const pw = (byId('newMemberPwInput')?.value || '').trim() || '1234';
+            const grade = byId('newMemberGradeSelect')?.value || '一般';
+            const hearts = Math.max(0, Number(byId('newMemberHeartsInput')?.value) || 0);
+            if (!uid || !nick) return;
+            if (state.members.some((m) => String(m.id) === uid)) {
+              showToast(`이미 존재하는 회원 ID [${uid}] 입니다.`);
+              return;
+            }
+            const nextDel = { ...getDeletedUsersMap() };
+            delete nextDel[uid];
+            setDeletedUsersMap(nextDel);
+            const newUser = {
+              id: uid,
+              name: nick,
+              nickname: nick,
+              password: pw,
+              phone: '-',
+              referralCode: '-',
+              grade,
+              hearts,
+              agreedAll: true,
+              createdAt: new Date().toISOString(),
+            };
+            state.members = [newUser, ...state.members];
+            writeJSON(STORAGE_KEYS.USERS, state.members);
+            writeJSON(STORAGE_KEYS.LEGACY_USERS, state.members);
+            appendActivityLog(`신규 회원 [${uid}] (${nick}) 추가`);
+            broadcastUpdate('MEMBER_ADDED', { user: newUser });
+            addMemberForm.reset();
+            renderMembers();
+            renderChrome();
+            showToast(`회원 [${uid}] 추가 완료`);
+          });
+        }
+      });
+
+      function generateUniqueSixDigitCode() {
+        const existing = new Set(state.referralCodes.map((c) => String(c.code)));
+        for (let attempt = 0; attempt < 200; attempt += 1) {
+          const code = String(Math.floor(Math.random() * 1000000)).padStart(6, '0');
+          if (!existing.has(code)) return code;
+        }
+        return String(Date.now()).slice(-6);
+      }
+
+      function renderReferrals() {
+        const container = byId('referralCodesContainer');
+        if (!container) return;
+        container.innerHTML = state.referralCodes.map((c) => {
+          const isUsed = c.status === 'used';
+          return `
+            <div class="rounded-2xl border border-[#E5E5E5] bg-white p-4 flex items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono text-lg font-extrabold text-[#0A0A0A] tracking-widest">${escapeHtml(c.code)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${isUsed ? 'bg-[#FAFAFA] border border-[#E5E5E5] text-[#8A8A8A]' : 'bg-[#0A0A0A] text-white'}">${isUsed ? '사용완료' : '미사용'}</span>
+                </div>
+                <p class="text-[11px] text-[#525252]">${escapeHtml(c.memo || '추천인 코드')}</p>
+                <p class="text-[10px] text-[#8A8A8A]">${isUsed ? `사용 ID: ${escapeHtml(c.usedBy || '-')}` : escapeHtml(c.createdAt || '')}</p>
+              </div>
+              <div class="flex flex-col gap-1.5 shrink-0">
+                <button type="button" data-copy-code="${escapeHtml(c.code)}" class="copy-code-btn h-8 px-3 rounded-full border border-[#E5E5E5] hover:border-[#0A0A0A] text-[11px] font-bold cursor-pointer">복사</button>
+                ${!isUsed ? `<button type="button" data-del-code="${escapeHtml(c.code)}" class="del-code-btn h-8 px-3 rounded-full border border-[#E5E5E5] hover:border-[#D92638] text-[11px] font-bold text-[#D92638] cursor-pointer">삭제</button>` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.copy-code-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const code = btn.getAttribute('data-copy-code') || '';
+            try {
+              const ta = document.createElement('textarea');
+              ta.value = code;
+              document.body.appendChild(ta);
+              ta.select();
+              document.execCommand('copy');
+              document.body.removeChild(ta);
+            } catch (err) {}
+            showToast(`추천인코드 [${code}] 복사됨`);
+          });
+        });
+
+        container.querySelectorAll('.del-code-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const code = btn.getAttribute('data-del-code');
+            state.referralCodes = state.referralCodes.filter((item) => String(item.code) !== String(code));
+            writeJSON(STORAGE_KEYS.REFERRAL_CODES, state.referralCodes);
+            broadcastUpdate('REFERRAL_CODES_UPDATED');
+            renderReferrals();
+          });
+        });
+      }
+
+      function renderPurchases() {
+        const container = byId('purchasesListContainer');
+        if (!container) return;
+        if (state.purchases.length === 0) {
+          container.innerHTML = `<div class="rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-8 text-center text-xs text-[#8A8A8A]">접수된 패키지 구매 신청이 없습니다.</div>`;
+          return;
+        }
+        container.innerHTML = state.purchases.map((ord) => {
+          const isPending = ord.status === 'pending';
+          const statusLabel = ord.status === 'approved' ? '승인완료' : ord.status === 'rejected' ? '반려됨' : '승인대기';
+          const badgeCls = ord.status === 'approved' ? 'bg-[#0A0A0A] text-white' : ord.status === 'rejected' ? 'bg-[#D92638] text-white' : 'bg-[#FAFAFA] border border-[#0A0A0A] text-[#0A0A0A]';
+          return `
+            <div class="rounded-2xl border border-[#E5E5E5] bg-white p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1 text-xs">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${badgeCls}">${statusLabel}</span>
+                  <span class="text-sm font-extrabold text-[#0A0A0A]">${escapeHtml(ord.packageName)}</span>
+                  <span class="font-mono font-bold text-[#525252]">회원 ID: ${escapeHtml(ord.userId)} (${escapeHtml(ord.userName || '-')})</span>
+                </div>
+                <p class="font-num text-xs text-[#0A0A0A]">결제금액: ¥${formatNum(ord.priceYen)} · 기본 하트: ${formatNum(ord.heartsAmount)} ♥</p>
+                ${ord.customNote ? `<p class="text-[11px] text-[#525252]">${escapeHtml(ord.customNote)}</p>` : ''}
+                <p class="font-num text-[10px] text-[#8A8A8A]">${escapeHtml(ord.createdAt || '')}</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                ${isPending ? `
+                  <button type="button" data-approve-ord="${escapeHtml(ord.id)}" class="approve-ord-btn h-9 px-4 rounded-full bg-[#0A0A0A] text-white font-bold cursor-pointer">承認(ボーナス込み)</button>
+                  <button type="button" data-reject-ord="${escapeHtml(ord.id)}" class="reject-ord-btn h-9 px-3.5 rounded-full border border-[#E5E5E5] hover:border-[#D92638] text-[#D92638] font-bold cursor-pointer">반려</button>
+                ` : ''}
+                <button type="button" data-quick-sep-uid="${escapeHtml(ord.userId)}" class="quick-sep-btn h-9 px-3.5 rounded-full border border-[#0A0A0A] bg-[#FAFAFA] hover:bg-[#0A0A0A] hover:text-white font-bold transition cursor-pointer">+ 별도 포인트 주기</button>
+                <button type="button" data-del-ord="${escapeHtml(ord.id)}" class="del-ord-btn h-9 px-3.5 rounded-full border border-[#E5E5E5] hover:border-[#D92638] text-[#D92638] font-bold cursor-pointer">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.approve-ord-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const oid = btn.getAttribute('data-approve-ord');
+            const ord = state.purchases.find((p) => p.id === oid);
+            if (!ord || ord.status !== 'pending') return;
+            const baseHearts = Number(ord.heartsAmount) || 0;
+            const bonusHearts = Math.round(baseHearts * (BONUS_RATE_MAP[ord.packageName] || 0));
+            const totalGrant = baseHearts + bonusHearts;
+            ord.status = 'approved';
+            writePurchases(state.purchases);
+            const upgradedGrade = upgradeMemberGradeOnPurchase(ord.userId, ord.packageName);
+            grantHeartsToMember(ord.userId, totalGrant, `${ord.packageName} 승인(보너스 ${formatNum(bonusHearts)} 포함)`);
+            state.lastRemoteSnapshotTs = Date.now() + 1000;
+            broadcastUpdate('PURCHASE_UPDATED', { orderId: oid, status: 'approved', userId: ord.userId, grade: upgradedGrade, pointsAdded: totalGrant });
+            renderPurchases();
+            renderMembers();
+            renderChrome();
+            showToast(upgradedGrade ? `구매 승인 완료: ${formatNum(totalGrant)} 하트 지급 · 등급 [${upgradedGrade}] 반영` : `구매 승인 완료: ${formatNum(totalGrant)} 하트 지급`);
+          });
+        });
+
+        container.querySelectorAll('.reject-ord-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const oid = btn.getAttribute('data-reject-ord');
+            const ord = state.purchases.find((p) => p.id === oid);
+            if (!ord) return;
+            ord.status = 'rejected';
+            writePurchases(state.purchases);
+            appendActivityLog(`구매신청 [${oid}] 반려`);
+            broadcastUpdate('PURCHASE_UPDATED', { orderId: oid, status: 'rejected' });
+            renderPurchases();
+            renderChrome();
+          });
+        });
+
+        container.querySelectorAll('.quick-sep-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const uid = btn.getAttribute('data-quick-sep-uid') || '';
+            if (byId('sepPointUserIdInput')) byId('sepPointUserIdInput').value = uid;
+            byId('sepPointAmountInput')?.focus();
+          });
+        });
+
+        container.querySelectorAll('.del-ord-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const oid = btn.getAttribute('data-del-ord');
+            if (!oid) return;
+            if (!confirm(`구매 신청 [${oid}] 내역을 삭제하시겠습니까?`)) return;
+            const nextDel = { ...getDeletedPurchasesMap(), [String(oid)]: Date.now() };
+            setDeletedPurchasesMap(nextDel);
+            state.purchases = state.purchases.filter((p) => String(p.id) !== String(oid));
+            writePurchases(state.purchases);
+            state.lastRemoteSnapshotTs = Date.now() + 1000;
+            appendActivityLog(`구매신청 [${oid}] 삭제`);
+            broadcastUpdate('PURCHASE_DELETED', { orderId: oid });
+            renderPurchases();
+            renderChrome();
+            showToast(`구매 내역 [${oid}] 삭제 완료`);
+          });
+        });
+      }
+
+      function renderWithdrawals(forceRender = false) {
+        const container = byId('withdrawalsListContainer');
+        if (!container) return;
+        if (!forceRender && isWithdrawalEditingActive() && container.querySelector('input[data-wd-card]')) {
+          return;
+        }
+        if (state.withdrawals.length === 0) {
+          container.innerHTML = `<div class="rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-8 text-center text-xs text-[#8A8A8A]">접수된 하트 출금 신청이 없습니다.</div>`;
+          return;
+        }
+        container.innerHTML = state.withdrawals.map((w) => {
+          const rawSt = String(w.status || '').trim();
+          const st = ['오류', 'エラー', 'エラー（未返還）', 'エラー(未返還)', '오류(미반환)', '오류（미반환）', '错误'].includes(rawSt)
+            ? 'エラー'
+            : ['취소', 'キャンセル', '取消'].includes(rawSt)
+              ? 'キャンセル'
+              : ['동의', '同意', '완료', '完了', '完成'].includes(rawSt)
+                ? '完了'
+                : '待機';
+          const badgeCls = st === '完了'
+            ? 'bg-[#0A0A0A] text-white'
+            : (st === 'エラー' || st === 'キャンセル')
+              ? 'bg-[#D92638] text-white'
+              : 'bg-[#FAFAFA] border border-[#0A0A0A] text-[#0A0A0A]';
+          return `
+            <div class="rounded-2xl border border-[#E5E5E5] bg-white p-4 sm:p-5 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${badgeCls}">${st}</span>
+                  <span class="font-mono font-extrabold text-[#0A0A0A]">회원 ID: ${escapeHtml(w.userId)}</span>
+                  <span class="font-num text-sm font-extrabold text-[#0A0A0A]">회수 하트: ${formatNum(w.amount)} ♥</span>
+                </div>
+                <span class="font-num text-[11px] text-[#8A8A8A]">${escapeHtml(w.createdAt || '')}</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+                <div><label class="block text-[10px] font-bold text-[#8A8A8A] mb-1">이름</label><input type="text" data-wd-name="${escapeHtml(w.id)}" value="${escapeHtml(w.name || '')}" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+                <div><label class="block text-[10px] font-bold text-[#8A8A8A] mb-1">은행명</label><input type="text" data-wd-bank="${escapeHtml(w.id)}" value="${escapeHtml(w.bankName || '')}" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+                <div><label class="block text-[10px] font-bold text-[#8A8A8A] mb-1">은행카드 번호</label><input type="text" data-wd-card="${escapeHtml(w.id)}" value="${escapeHtml(w.cardNumber || '')}" class="w-full h-9 px-3 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] font-mono focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                <button type="button" data-save-wd="${escapeHtml(w.id)}" class="save-wd-btn h-9 px-4 rounded-full border border-[#E5E5E5] hover:border-[#0A0A0A] bg-white font-bold cursor-pointer">은행카드 정보 수정 저장</button>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <button type="button" data-wd-status="${escapeHtml(w.id)}|キャンセル" class="wd-status-btn h-9 px-3.5 rounded-full border border-[#E5E5E5] hover:border-[#D92638] text-[#D92638] font-bold cursor-pointer">キャンセル</button>
+                  <button type="button" data-wd-status="${escapeHtml(w.id)}|完了" class="wd-status-btn h-9 px-3.5 rounded-full bg-[#0A0A0A] text-white font-bold cursor-pointer">完了</button>
+                  <button type="button" data-wd-status="${escapeHtml(w.id)}|エラー" class="wd-status-btn h-9 px-3.5 rounded-full bg-[#D92638] text-white font-bold cursor-pointer">エラー（未返還）</button>
+                  <button type="button" data-del-wd="${escapeHtml(w.id)}" class="del-wd-btn h-9 px-3.5 rounded-full border border-[#E5E5E5] hover:border-[#D92638] text-[#D92638] font-bold cursor-pointer">삭제</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('input[data-wd-name], input[data-wd-bank], input[data-wd-card]').forEach((inp) => {
+          const itemId = inp.getAttribute('data-wd-name') || inp.getAttribute('data-wd-bank') || inp.getAttribute('data-wd-card') || '';
+          const markEditing = () => {
+            if (!state.editingWithdrawalIds) state.editingWithdrawalIds = new Set();
+            if (itemId) state.editingWithdrawalIds.add(itemId);
+            state._withdrawalEditHoldUntil = Date.now() + 10000;
+            state.localMutationLockUntil = Date.now() + 10000;
+          };
+          inp.addEventListener('focus', markEditing);
+          inp.addEventListener('input', markEditing);
+          inp.addEventListener('blur', () => {
+            state._withdrawalEditHoldUntil = Date.now() + 1500;
+          });
+          inp.addEventListener('keydown', (ev) => {
+            if (ev.key === 'Enter') {
+              ev.preventDefault();
+              container.querySelector(`[data-save-wd="${CSS.escape(itemId)}"]`)?.click();
+            }
+          });
+        });
+
+        container.querySelectorAll('.save-wd-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const wid = btn.getAttribute('data-save-wd');
+            const nameEl = Array.from(container.querySelectorAll('input[data-wd-name]')).find((el) => el.getAttribute('data-wd-name') === wid);
+            const bankEl = Array.from(container.querySelectorAll('input[data-wd-bank]')).find((el) => el.getAttribute('data-wd-bank') === wid);
+            const cardEl = Array.from(container.querySelectorAll('input[data-wd-card]')).find((el) => el.getAttribute('data-wd-card') === wid);
+            const nameVal = nameEl ? nameEl.value.trim() : '';
+            const bankVal = bankEl ? bankEl.value.trim() : '';
+            const cardVal = cardEl ? cardEl.value.trim() : '';
+            state.withdrawals = state.withdrawals.map((item) => {
+              const curId = String(item.id ?? item.wdId ?? '');
+              if (curId !== String(wid)) return item;
+              return { ...item, id: item.id || wid, name: nameVal, bankName: bankVal, cardNumber: cardVal, updatedAt: formatDateTimeNow() };
+            });
+            if (state.editingWithdrawalIds) state.editingWithdrawalIds.delete(String(wid));
+            state._withdrawalEditHoldUntil = 0;
+            state.lastRemoteSnapshotTs = Date.now() + 2000;
+            writeJSON(STORAGE_KEYS.WITHDRAWALS, state.withdrawals);
+            appendActivityLog(`출금건 [${wid}] 은행카드 정보 수정 (${bankVal} / ${cardVal})`);
+            broadcastUpdate('WITHDRAWAL_UPDATED', { wdId: wid, name: nameVal, bankName: bankVal, cardNumber: cardVal });
+            renderWithdrawals(true);
+            showToast('은행카드 정보가 수정 및 동기화되었습니다.');
+          });
+        });
+
+        container.querySelectorAll('.wd-status-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const [wid, nextStatus] = (btn.getAttribute('data-wd-status') || '').split('|');
+            state.withdrawals = state.withdrawals.map((item) => {
+              const curId = String(item.id ?? item.wdId ?? '');
+              if (curId !== String(wid)) return item;
+              return { ...item, id: item.id || wid, status: nextStatus, updatedAt: formatDateTimeNow() };
+            });
+            if (state.editingWithdrawalIds) state.editingWithdrawalIds.delete(String(wid));
+            state._withdrawalEditHoldUntil = 0;
+            state.lastRemoteSnapshotTs = Date.now() + 2000;
+            writeJSON(STORAGE_KEYS.WITHDRAWALS, state.withdrawals);
+            appendActivityLog(`출금건 [${wid}] 상태를 '${nextStatus}'로 변경 (하트 미반환)`);
+            broadcastUpdate('WITHDRAWAL_STATUS_CHANGED', { wdId: wid, status: nextStatus });
+            renderWithdrawals(true);
+            renderChrome();
+            showToast(`출금 상태가 '${nextStatus}'로 변경되었습니다.`);
+          });
+        });
+
+        container.querySelectorAll('.del-wd-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const wid = btn.getAttribute('data-del-wd');
+            if (!wid) return;
+            if (!confirm(`출금 내역 [${wid}] 을 삭제하시겠습니까?`)) return;
+            const nextDel = { ...getDeletedWithdrawalsMap(), [String(wid)]: Date.now() };
+            setDeletedWithdrawalsMap(nextDel);
+            state.withdrawals = state.withdrawals.filter((item) => String(item.id ?? item.wdId ?? '') !== String(wid));
+            if (state.editingWithdrawalIds) state.editingWithdrawalIds.delete(String(wid));
+            state._withdrawalEditHoldUntil = 0;
+            state.lastRemoteSnapshotTs = Date.now() + 2000;
+            writeJSON(STORAGE_KEYS.WITHDRAWALS, state.withdrawals);
+            appendActivityLog(`출금건 [${wid}] 삭제`);
+            broadcastUpdate('WITHDRAWAL_DELETED', { wdId: wid });
+            renderWithdrawals(true);
+            renderChrome();
+            showToast(`출금 내역 [${wid}] 삭제 완료`);
+          });
+        });
+      }
+
+      function renderSupportSection() {
+        const listEl = byId('supportThreadsList');
+        const msgEl = byId('adminSupportMessagesContainer');
+        if (!listEl || !msgEl) return;
+        if (state.supportThreads.length === 0) {
+          listEl.innerHTML = `<p class="p-6 text-center text-xs text-[#8A8A8A]">접수된 고객상담이 없습니다.</p>`;
+          msgEl.innerHTML = `<p class="py-12 text-center text-xs text-[#8A8A8A]">상담 내역이 없습니다.</p>`;
+          return;
+        }
+        if (!state.activeSupportThreadId || !state.supportThreads.some((t) => t.threadId === state.activeSupportThreadId)) {
+          state.activeSupportThreadId = state.supportThreads[0].threadId; saveAdminViewState();
+        }
+        listEl.innerHTML = state.supportThreads.map((t) => {
+          const active = t.threadId === state.activeSupportThreadId;
+          const unread = Number(t.unreadCount) || 0;
+          const lastMsgObj = Array.isArray(t.messages) && t.messages.length > 0 ? t.messages[t.messages.length - 1] : null;
+          const lastMsg = lastMsgObj ? (lastMsgObj.text || (lastMsgObj.image ? '[사진]' : '')) : '';
+          const customerReadBadge = lastMsgObj && lastMsgObj.sender === 'admin'
+            ? (lastMsgObj.read
+                ? `<span class="px-1.5 py-0.5 rounded bg-[#DCFCE7] text-[#15803D] text-[10px] font-extrabold shrink-0">고객 읽음</span>`
+                : `<span class="px-1.5 py-0.5 rounded bg-[#F3F4F6] text-[#525252] text-[10px] font-bold shrink-0">고객 미읽음</span>`)
+            : '';
+          return `
+            <button type="button" data-thread-id="${escapeHtml(t.threadId)}" class="sup-thread-btn w-full p-3.5 text-left transition cursor-pointer flex items-center justify-between gap-2 ${active ? 'bg-[#F3F4F6]' : 'bg-white hover:bg-[#FAFAFA]'}">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-extrabold text-[#0A0A0A] truncate">${escapeHtml(t.userName || t.userId)} <span class="font-mono text-[#525252]">(${escapeHtml(t.userId)})</span></span>
+                  <span class="font-num text-[10px] text-[#8A8A8A] shrink-0">${escapeHtml(t.lastUpdated || '')}</span>
+                </div>
+                <div class="flex items-center justify-between gap-1.5">
+                  <p class="text-[11px] text-[#525252] truncate">${escapeHtml(lastMsg)}</p>
+                  ${customerReadBadge}
+                </div>
+              </div>
+              ${unread > 0 ? `<span class="font-num px-2 py-0.5 rounded-full bg-[#0A0A0A] text-white text-[10px] font-extrabold shrink-0">${unread}</span>` : ''}
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.sup-thread-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tid = btn.getAttribute('data-thread-id');
+            state.activeSupportThreadId = tid; saveAdminViewState();
+            state.supportThreads = state.supportThreads.map((th) => {
+              if (th.threadId !== tid) return th;
+              const copyThread = { ...th, messages: Array.isArray(th.messages) ? th.messages.map((m) => ({ ...m })) : [] };
+              markThreadUserMessagesRead(copyThread);
+              return copyThread;
+            });
+            writeSupportThreads(state.supportThreads);
+            broadcastUpdate('SUPPORT_THREAD_READ', { threadId: tid });
+            renderSupportSection();
+            renderChrome();
+          });
+        });
+
+        const currentThread = state.supportThreads.find((t) => t.threadId === state.activeSupportThreadId);
+        if (!currentThread) return;
+        if (markThreadUserMessagesRead(currentThread)) {
+          writeSupportThreads(state.supportThreads);
+          broadcastUpdate('SUPPORT_THREAD_READ', { threadId: currentThread.threadId });
+          renderChrome();
+        }
+        if (byId('activeSupportUserTitle')) byId('activeSupportUserTitle').textContent = `${currentThread.userName || currentThread.userId} (ID: ${currentThread.userId})`;
+        if (byId('activeSupportUserSub')) byId('activeSupportUserSub').textContent = `스레드: ${currentThread.threadId}`;
+
+        const msgs = Array.isArray(currentThread.messages) ? currentThread.messages : [];
+        msgEl.innerHTML = msgs.map((m) => {
+          if (m.sender === 'admin') {
+            const readBadge = m.read
+              ? `<div class="text-[10px] font-extrabold text-[#16A34A]">고객 읽음 (既読)</div>`
+              : `<div class="text-[10px] font-bold text-[#8A8A8A]">고객 미읽음 (未読)</div>`;
+            return `
+              <div class="flex items-end justify-end gap-1.5">
+                <div class="text-right font-num text-[10px] leading-tight shrink-0">
+                  ${readBadge}
+                  <div class="text-[#8A8A8A]">${escapeHtml(m.time)}</div>
+                </div>
+                <div class="max-w-[76%] rounded-2xl rounded-br-sm bg-[#0A0A0A] text-white px-4 py-2.5 text-xs sm:text-sm leading-relaxed break-words">${escapeHtml(m.text)}</div>
+              </div>
+            `;
+          }
+          const koTrans = m.text ? translateJapaneseToKorean(m.text) : '';
+          const userImgHtml = m.image ? `<img src="${m.image}" alt="회원 첨부 사진" onclick="window.open(this.src,'_blank')" class="max-w-[220px] max-h-[220px] rounded-xl object-cover cursor-pointer border border-[#E5E5E5] ${m.text ? 'mt-1.5' : ''}" />` : '';
+          return `
+            <div class="flex items-start gap-2">
+              <div class="w-8 h-8 rounded-full bg-white border border-[#E5E5E5] text-xs font-extrabold flex items-center justify-center shrink-0">${escapeHtml((currentThread.userName || 'U').slice(0, 1))}</div>
+              <div class="max-w-[80%] space-y-1">
+                <div class="flex items-end gap-1.5">
+                  <div class="rounded-2xl rounded-tl-sm bg-white border border-[#E5E5E5] text-[#0A0A0A] px-4 py-2.5 text-xs sm:text-sm leading-relaxed break-words space-y-1.5">
+                    ${m.text ? `<div>${escapeHtml(m.text)}</div>` : ''}
+                    ${userImgHtml}
+                    ${koTrans ? `<div class="pt-1.5 border-t border-[#F3F4F6] text-[11px] font-bold text-[#525252]">${escapeHtml(koTrans)}</div>` : ''}
+                  </div>
+                  <span class="font-num text-[10px] text-[#8A8A8A] shrink-0">${escapeHtml(m.time)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        msgEl.scrollTop = msgEl.scrollHeight;
+      }
+
+      function renderChatRoomsSection() {
+        const listEl = byId('adminChatRoomsList');
+        const msgEl = byId('adminRoomMessagesContainer');
+        if (!listEl || !msgEl) return;
+        if (state.chatRooms.length > 0 && !state.activeRoomId) state.activeRoomId = state.chatRooms[0].id; saveAdminViewState();
+
+        listEl.innerHTML = state.chatRooms.map((r) => {
+          const allowed = String(r.allowedId || r.userId || r.targetId || '');
+          const active = r.id === state.activeRoomId;
+          return `
+            <button type="button" data-adm-room="${escapeHtml(r.id)}" class="adm-room-btn w-full p-3.5 text-left transition cursor-pointer ${active ? 'bg-[#F3F4F6]' : 'bg-white hover:bg-[#FAFAFA]'}">
+              <p class="text-xs sm:text-sm font-extrabold text-[#0A0A0A] truncate">${escapeHtml(r.title)}</p>
+              <p class="font-mono text-[11px] text-[#525252] mt-0.5">허용 ID: ${escapeHtml(allowed)}</p>
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.adm-room-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.activeRoomId = btn.getAttribute('data-adm-room'); saveAdminViewState();
+            renderChatRoomsSection();
+          });
+        });
+
+        const activeRoom = state.chatRooms.find((r) => r.id === state.activeRoomId);
+        if (!activeRoom) {
+          if (byId('adminActiveRoomTitle')) byId('adminActiveRoomTitle').textContent = '채팅방을 선택하세요';
+          if (byId('adminActiveRoomSub')) byId('adminActiveRoomSub').textContent = '-';
+          msgEl.innerHTML = `<p class="py-12 text-center text-xs text-[#8A8A8A]">채팅방을 선택하세요.</p>`;
+          return;
+        }
+        const allowedId = String(activeRoom.allowedId || activeRoom.userId || activeRoom.targetId || '');
+        if (byId('adminActiveRoomTitle')) byId('adminActiveRoomTitle').textContent = activeRoom.title;
+        if (byId('adminActiveRoomSub')) byId('adminActiveRoomSub').textContent = `허용 회원 ID: ${allowedId} · ${activeRoom.bio || ''}`;
+
+        const msgs = Array.isArray(activeRoom.messages) ? activeRoom.messages : [];
+        msgEl.innerHTML = msgs.map((m) => {
+          if (m.type === 'gift' || m.gift) {
+            const g = m.gift || { icon: '🎁', name: '선물', cost: 0 };
+            return `
+              <div class="flex justify-end">
+                <div class="max-w-[82%] rounded-2xl border border-[#0A0A0A] bg-white p-3.5 shadow-sm space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#0A0A0A] text-white">GIFT SENT</span>
+                    <span class="font-num text-[10px] text-[#8A8A8A]">${escapeHtml(m.time)}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm font-extrabold text-[#0A0A0A]">${escapeHtml(g.icon)} ${escapeHtml(g.name)} (${formatNum(g.cost)} ♥)</p>
+                </div>
+              </div>
+            `;
+          }
+          if (m.senderId === 'admin') {
+            return `
+              <div class="flex items-end justify-end gap-1.5">
+                <span class="font-num text-[10px] text-[#8A8A8A]">${escapeHtml(m.time)}</span>
+                <div class="max-w-[76%] rounded-2xl rounded-br-sm bg-[#0A0A0A] text-white px-4 py-2.5 text-xs sm:text-sm break-words">${escapeHtml(m.text)}</div>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex items-start gap-2">
+              <div class="w-8 h-8 rounded-full bg-white border border-[#E5E5E5] text-xs font-extrabold flex items-center justify-center shrink-0">${escapeHtml((m.sender || 'U').slice(0, 1))}</div>
+              <div class="max-w-[78%] space-y-1">
+                <p class="text-[11px] font-bold text-[#525252]">${escapeHtml(m.sender || '회원')}</p>
+                <div class="flex items-end gap-1.5">
+                  <div class="rounded-2xl rounded-tl-sm bg-white border border-[#E5E5E5] text-[#0A0A0A] px-4 py-2.5 text-xs sm:text-sm break-words">${escapeHtml(m.text)}</div>
+                  <span class="font-num text-[10px] text-[#8A8A8A]">${escapeHtml(m.time)}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        msgEl.scrollTop = msgEl.scrollHeight;
+      }
+
+      function sendGiftToActiveRoom(icon, name, cost) {
+        const room = state.chatRooms.find((r) => r.id === state.activeRoomId);
+        if (!room) { showToast('먼저 1:1 채팅방을 선택해 주세요.'); return; }
+        const cleanName = String(name || '').trim();
+        const numCost = Number(cost) || 0;
+        if (!cleanName || numCost <= 0) { showToast('선물명과 하트 수량을 입력해 주세요.'); return; }
+        const nowTs = Date.now();
+        if (state._lastGiftSendTs && (nowTs - state._lastGiftSendTs) < 400) return;
+        state._lastGiftSendTs = nowTs;
+
+        const cleanIcon = String(icon || '🎁').trim() || '🎁';
+        if (!Array.isArray(room.messages)) room.messages = [];
+        const giftId = `gift-${nowTs}-${Math.random().toString(36).slice(2, 6)}`;
+        room.messages.push({
+          id: giftId,
+          type: 'gift',
+          sender: state.activeAdmin?.name || 'LUMI 運営',
+          senderId: 'admin',
+          time: formatTimeNow(),
+          gift: { icon: cleanIcon, name: cleanName, cost: numCost },
+          text: `${cleanIcon} ${cleanName} (${formatNum(numCost)} ♥) 선물 발송`,
+        });
+        writeChatRooms(state.chatRooms);
+
+        const targetUserId = String(room.allowedId || room.userId || room.targetId || '').trim();
+        let creditedHearts = null;
+        if (targetUserId) {
+          const member = state.members.find((m) => String(m.id) === targetUserId);
+          if (member) {
+            creditedHearts = Math.max(0, Number(member.hearts) || 0) + numCost;
+            syncMemberHearts(targetUserId, creditedHearts);
+          } else {
+            const sess = readJSON(STORAGE_KEYS.SESSION, null) || readJSON(STORAGE_KEYS.LEGACY_SESSION, null);
+            const curH = Math.max(0, Number(readJSON(STORAGE_KEYS.HEARTS, sess && sess.hearts)) || 0);
+            creditedHearts = curH + numCost;
+            writeJSON(STORAGE_KEYS.HEARTS, creditedHearts);
+            if (sess && String(sess.id) === targetUserId) {
+              writeJSON(STORAGE_KEYS.SESSION, { ...sess, hearts: creditedHearts });
+              writeJSON(STORAGE_KEYS.LEGACY_SESSION, { ...sess, hearts: creditedHearts });
+            }
+          }
+        }
+
+        appendActivityLog(`1:1방 [${room.title}] 선물 '${cleanName}' 발송 및 회원 [${targetUserId || '-'}] 하트 +${formatNum(numCost)} 적립`);
+        broadcastUpdate('ROOM_GIFT_SENT', {
+          roomId: room.id,
+          giftId,
+          giftName: cleanName,
+          targetUserId,
+          pointsAdded: numCost,
+          hearts: creditedHearts,
+        });
+        flushSnapshotToCloudNow('ROOM_GIFT_SENT');
+        renderChatRoomsSection();
+        if (state.activeSection === 'members') renderMembers();
+        showToast(`선물 '${cleanName}' 발송 및 +${formatNum(numCost)} 하트 적립 완료!`);
+      }
+
+            function resetStreamEditForm() {
+        state.editingStreamId = null;
+        state.uploadedThumbDataUrl = '';
+        state.uploadedAvatarDataUrl = '';
+        byId('streamCreateForm')?.reset();
+        if (byId('streamSubmitBtn')) byId('streamSubmitBtn').textContent = '방송 업로드 (방송시작)';
+        if (byId('cancelStreamEditBtn')) byId('cancelStreamEditBtn').classList.add('hidden');
+        if (byId('streamThumbPreview')) byId('streamThumbPreview').src = 'https://placehold.co/640x360/0A0A0A/FFFFFF?text=BROADCAST+IMAGE';
+        if (byId('streamAvatarPreview')) byId('streamAvatarPreview').src = 'https://placehold.co/100x100/0A0A0A/FFFFFF?text=L';
+      }
+
+      function beginEditStream(streamId) {
+        const target = state.streams.find((s) => String(s.id) === String(streamId));
+        if (!target) return;
+        state.editingStreamId = String(target.id);
+        state.uploadedThumbDataUrl = '';
+        state.uploadedAvatarDataUrl = '';
+        if (byId('streamTitleInput')) byId('streamTitleInput').value = target.title || '';
+        if (byId('streamStreamerInput')) byId('streamStreamerInput').value = target.streamer || '';
+        if (byId('streamCategorySelect')) {
+          const val = `${target.category || 'talk'}|${target.categoryLabel || 'プレミアムトーク'}`;
+          const exists = Array.from(byId('streamCategorySelect').options).some((opt) => opt.value === val);
+          byId('streamCategorySelect').value = exists ? val : 'talk|プレミアムトーク';
+        }
+        const thumbVal = String(target.thumbnail || '');
+        const avatarVal = String(target.avatar || '');
+        if (byId('streamThumbUrlInput')) byId('streamThumbUrlInput').value = thumbVal.startsWith('data:') ? '' : thumbVal;
+        if (byId('streamAvatarUrlInput')) byId('streamAvatarUrlInput').value = avatarVal.startsWith('data:') ? '' : avatarVal;
+        if (byId('streamThumbPreview')) byId('streamThumbPreview').src = thumbVal || 'https://placehold.co/640x360/0A0A0A/FFFFFF?text=BROADCAST+IMAGE';
+        if (byId('streamAvatarPreview')) byId('streamAvatarPreview').src = avatarVal || 'https://placehold.co/100x100/0A0A0A/FFFFFF?text=L';
+        if (byId('streamViewersInput')) byId('streamViewersInput').value = String(Number(target.viewers) || 0);
+        if (byId('streamDescInput')) byId('streamDescInput').value = target.description || '';
+        if (byId('streamSubmitBtn')) byId('streamSubmitBtn').textContent = '수정 내용 저장';
+        if (byId('cancelStreamEditBtn')) byId('cancelStreamEditBtn').classList.remove('hidden');
+        byId('streamTitleInput')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        byId('streamTitleInput')?.focus();
+      }
+
+      function renderStreamsSection() {
+        const container = byId('adminStreamsListContainer');
+        if (!container) return;
+        container.innerHTML = state.streams.map((ch) => {
+          const isEnded = String(ch.status || 'live').toLowerCase() === 'ended' || ch.isLive === false;
+          const isEditing = state.editingStreamId && String(state.editingStreamId) === String(ch.id);
+          const avatar = ch.avatar || `https://placehold.co/100x100/0A0A0A/FFFFFF?text=${encodeURIComponent((ch.streamer || 'L').slice(0, 1))}`;
+          return `
+            <div class="rounded-2xl border ${isEditing ? 'border-[#0A0A0A] ring-2 ring-[#0A0A0A]/15' : 'border-[#E5E5E5]'} bg-white overflow-hidden flex flex-col justify-between">
+              <div>
+                <div class="relative aspect-video bg-[#0A0A0A]">
+                  <img src="${escapeHtml(ch.thumbnail || 'https://placehold.co/800x450/0A0A0A/FFFFFF?text=LUMI+LIVE')}" alt="${escapeHtml(ch.title)}" class="w-full h-full object-cover ${isEnded ? 'opacity-45' : ''}" onerror="this.src='https://placehold.co/800x450/0A0A0A/FFFFFF?text=LUMI+LIVE'" />
+                  <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${isEnded ? 'bg-white text-[#525252]' : 'bg-[#0A0A0A] text-white'}">${isEnded ? '방송종료' : '방송중'}</span>
+                </div>
+                <div class="p-4 flex items-start gap-3">
+                  <img src="${escapeHtml(avatar)}" alt="${escapeHtml(ch.streamer)}" class="w-10 h-10 rounded-full object-cover border border-[#E5E5E5] shrink-0" onerror="this.src='https://placehold.co/100x100/0A0A0A/FFFFFF?text=L'" />
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <h3 class="text-xs sm:text-sm font-extrabold text-[#0A0A0A] truncate">${escapeHtml(ch.title)}</h3>
+                    <p class="text-xs text-[#525252] truncate">${escapeHtml(ch.streamer)} · <span class="font-num">${formatNum(ch.viewers)}명</span></p>
+                  </div>
+                </div>
+              </div>
+              <div class="p-3.5 pt-0 flex items-center justify-between gap-2 text-xs">
+                <button type="button" data-toggle-stream="${escapeHtml(ch.id)}" class="toggle-stream-btn flex-1 h-9 rounded-full font-bold cursor-pointer ${isEnded ? 'bg-[#0A0A0A] text-white' : 'border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-[#0A0A0A]'}">${isEnded ? '방송시작' : '방송종료'}</button>
+                <button type="button" data-edit-stream="${escapeHtml(ch.id)}" class="edit-stream-btn h-9 px-3.5 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-[#0A0A0A] font-bold cursor-pointer">수정</button>
+                <button type="button" data-del-stream="${escapeHtml(ch.id)}" class="del-stream-btn h-9 px-3.5 rounded-full border border-[#E5E5E5] hover:border-[#D92638] text-[#D92638] font-bold cursor-pointer">삭제</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.querySelectorAll('.toggle-stream-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sid = btn.getAttribute('data-toggle-stream');
+            state.streams = state.streams.map((item) => {
+              if (item.id !== sid) return item;
+              const currentlyEnded = String(item.status || 'live').toLowerCase() === 'ended' || item.isLive === false;
+              return { ...item, status: currentlyEnded ? 'live' : 'ended', isLive: currentlyEnded };
+            });
+            writeStreams(state.streams);
+            appendActivityLog(`방송 [${sid}] 송출 상태 전환`);
+            broadcastUpdate('STREAMS_UPDATED', { streamId: sid });
+            renderStreamsSection();
+            renderChrome();
+            showToast('방송 송출 상태가 변경되었습니다.');
+          });
+        });
+
+        container.querySelectorAll('.edit-stream-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sid = btn.getAttribute('data-edit-stream');
+            beginEditStream(sid);
+          });
+        });
+
+        container.querySelectorAll('.del-stream-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sid = btn.getAttribute('data-del-stream');
+            if (state.editingStreamId && String(state.editingStreamId) === String(sid)) {
+              resetStreamEditForm();
+            }
+            state.streams = state.streams.filter((item) => item.id !== sid);
+            writeStreams(state.streams);
+            appendActivityLog(`방송 [${sid}] 삭제`);
+            broadcastUpdate('STREAMS_UPDATED', { streamId: sid });
+            renderStreamsSection();
+            renderChrome();
+          });
+        });
+      }
+
+      function renderCommentsSection() {
+        const container = byId('adminLiveCommentsContainer');
+        if (!container) return;
+        if (state.liveComments.length === 0) {
+          container.innerHTML = `<p class="text-[#8A8A8A] py-6 text-center">등록된 방송 댓글이 없습니다.</p>`;
+          return;
+        }
+        container.innerHTML = state.liveComments.map((c, idx) => `
+          <div class="rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] px-4 py-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <p class="font-extrabold text-[#0A0A0A]">#${idx + 1} ${escapeHtml(c.sender || '운영')} <span class="font-num text-[10px] text-[#8A8A8A] ml-1">${escapeHtml(c.time || '')}</span></p>
+              <p class="text-xs text-[#0A0A0A] mt-0.5 break-words">${escapeHtml(c.text || '')}</p>
+            </div>
+            ${idx > 0 ? `<button type="button" data-del-cmt="${idx}" class="del-cmt-btn h-8 px-3 rounded-full border border-[#E5E5E5] hover:border-[#D92638] text-[11px] font-bold text-[#D92638] cursor-pointer shrink-0">삭제</button>` : `<span class="text-[10px] font-bold text-[#8A8A8A] shrink-0">고정</span>`}
+          </div>
+        `).join('');
+
+        container.querySelectorAll('.del-cmt-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-del-cmt'));
+            if (idx > 0 && idx < state.liveComments.length) {
+              state.liveComments.splice(idx, 1);
+              writeLiveComments(state.liveComments);
+              broadcastUpdate('LIVE_CHAT_UPDATED');
+              renderCommentsSection();
+            }
+          });
+        });
+      }
+
+      function enterAdminShell(adminObj) {
+        state.activeAdmin = adminObj;
+        try { sessionStorage.setItem(STORAGE_KEYS.ADMIN_SESSION, JSON.stringify(adminObj)); } catch (err) {}
+        byId('adminLoginGate')?.classList.add('hidden');
+        byId('adminMainShell')?.classList.remove('hidden');
+        byId('adminMainShell')?.classList.add('flex');
+        switchAdminSection(state.activeSection || 'overview');
+        connectCloudSync();
+      }
+
+      function openCreateAdminModal() {
+        byId('createAdminErrorBox')?.classList.add('hidden');
+        byId('createAdminModal')?.classList.remove('hidden');
+        byId('createAdminModal')?.classList.add('flex');
+      }
+
+      function closeCreateAdminModal() {
+        byId('createAdminModal')?.classList.add('hidden');
+        byId('createAdminModal')?.classList.remove('flex');
+      }
+
+      function bindEvents() {
+        byId('adminLoginForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const idVal = byId('adminLoginIdInput')?.value.trim() || '';
+          const pwVal = byId('adminLoginPwInput')?.value.trim() || '';
+          const found = state.adminAccounts.find((a) => String(a.id) === idVal && String(a.password) === pwVal);
+          if (!found) {
+            const errBox = byId('loginErrorBox');
+            if (errBox) {
+              errBox.textContent = '관리자 아이디 또는 비밀번호가 일치하지 않습니다.';
+              errBox.classList.remove('hidden');
+            }
+            return;
+          }
+          byId('loginErrorBox')?.classList.add('hidden');
+          appendActivityLog(`관리자 [${found.id}] 로그인`);
+          enterAdminShell(found);
+          showToast(`${found.name || found.id} 관리자님 환영합니다.`);
+        });
+
+        byId('openCreateAdminFromGateBtn')?.addEventListener('click', openCreateAdminModal);
+        byId('topOpenCreateAdminBtn')?.addEventListener('click', openCreateAdminModal);
+        byId('drawerOpenAdminAccountsBtn')?.addEventListener('click', () => {
+          byId('adminDrawerBackdrop')?.classList.add('hidden');
+          openCreateAdminModal();
+        });
+        byId('closeCreateAdminModalBtn')?.addEventListener('click', closeCreateAdminModal);
+        byId('cancelCreateAdminBtn')?.addEventListener('click', closeCreateAdminModal);
+        byId('createAdminModal')?.addEventListener('click', (e) => {
+          if (e.target === byId('createAdminModal')) closeCreateAdminModal();
+        });
+
+        byId('createAdminForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = byId('newAdminNameInput')?.value.trim() || '';
+          const id = byId('newAdminIdInput')?.value.trim() || '';
+          const password = byId('newAdminPwInput')?.value.trim() || '';
+          const errBox = byId('createAdminErrorBox');
+          if (!name || !id || !password) return;
+          if (state.adminAccounts.some((a) => String(a.id) === id)) {
+            if (errBox) {
+              errBox.textContent = '이미 존재하는 관리자 아이디입니다.';
+              errBox.classList.remove('hidden');
+            }
+            return;
+          }
+          state.adminAccounts.push({ id, password, name, role: 'OPERATOR', createdAt: formatDateTimeNow() });
+          writeJSON(STORAGE_KEYS.ADMIN_ACCOUNTS, state.adminAccounts);
+          appendActivityLog(`새 관리자 계정 [${id}] (${name}) 생성`);
+          byId('createAdminForm')?.reset();
+          closeCreateAdminModal();
+          if (state.activeAdmin) renderOverview();
+          showToast(`관리자 아이디 [${id}] 생성 완료`);
+        });
+
+        byId('openAdminDrawerBtn')?.addEventListener('click', () => byId('adminDrawerBackdrop')?.classList.remove('hidden'));
+        byId('closeAdminDrawerBtn')?.addEventListener('click', () => byId('adminDrawerBackdrop')?.classList.add('hidden'));
+        byId('adminDrawerBackdrop')?.addEventListener('click', (e) => {
+          if (e.target === byId('adminDrawerBackdrop')) byId('adminDrawerBackdrop')?.classList.add('hidden');
+        });
+
+        document.querySelectorAll('.admin-nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const sec = btn.getAttribute('data-section') || 'overview';
+            byId('adminDrawerBackdrop')?.classList.add('hidden');
+            switchAdminSection(sec);
+          });
+        });
+
+        byId('adminLogoutBtn')?.addEventListener('click', () => {
+          state.activeAdmin = null;
+          try { sessionStorage.removeItem(STORAGE_KEYS.ADMIN_SESSION); } catch (err) {}
+          byId('adminMainShell')?.classList.add('hidden');
+          byId('adminMainShell')?.classList.remove('flex');
+          byId('adminLoginGate')?.classList.remove('hidden');
+          if (byId('adminLoginIdInput')) byId('adminLoginIdInput').value = '';
+          if (byId('adminLoginPwInput')) byId('adminLoginPwInput').value = '';
+        });
+
+        byId('openAdminSyncModalBtn')?.addEventListener('click', () => {
+          if (byId('adminCloudUrlInput')) byId('adminCloudUrlInput').value = state.cloudConfig.databaseUrl || DEFAULT_FIREBASE_URL;
+          if (byId('adminCloudChannelInput')) byId('adminCloudChannelInput').value = state.cloudConfig.channel || DEFAULT_SYNC_CHANNEL;
+          byId('adminSyncModal')?.classList.remove('hidden');
+          byId('adminSyncModal')?.classList.add('flex');
+        });
+        byId('closeAdminSyncModalBtn')?.addEventListener('click', () => {
+          byId('adminSyncModal')?.classList.add('hidden');
+          byId('adminSyncModal')?.classList.remove('flex');
+        });
+        byId('cancelAdminSyncBtn')?.addEventListener('click', () => {
+          byId('adminSyncModal')?.classList.add('hidden');
+          byId('adminSyncModal')?.classList.remove('flex');
+        });
+        byId('adminSyncForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.cloudConfig = {
+            databaseUrl: (byId('adminCloudUrlInput')?.value || '').trim().replace(/\/+$/, '') || DEFAULT_FIREBASE_URL,
+            channel: (byId('adminCloudChannelInput')?.value || '').trim() || DEFAULT_SYNC_CHANNEL,
+          };
+          writeJSON(STORAGE_KEYS.CLOUD_CONFIG, state.cloudConfig);
+          connectCloudSync();
+          pushSnapshotToCloud('MANUAL_PUSH');
+          byId('adminSyncModal')?.classList.add('hidden');
+          byId('adminSyncModal')?.classList.remove('flex');
+          showToast('동기화 설정을 저장하고 데이터를 전송했습니다.');
+        });
+
+        byId('openInquiryFromBannerBtn')?.addEventListener('click', () => {
+          const tid = byId('quickInquiryBanner')?.getAttribute('data-thread-id');
+          if (tid) state.activeSupportThreadId = tid; saveAdminViewState();
+          byId('quickInquiryBanner')?.classList.add('hidden');
+          switchAdminSection('support');
+        });
+        byId('dismissInquiryBannerBtn')?.addEventListener('click', () => byId('quickInquiryBanner')?.classList.add('hidden'));
+
+        byId('memberSearchInput')?.addEventListener('input', (e) => {
+          state.memberSearch = e.target.value;
+          renderMembers();
+        });
+
+        byId('generateReferralForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const memo = byId('referralMemoInput')?.value.trim() || '추천인 코드';
+          const code = generateUniqueSixDigitCode();
+          state.referralCodes.unshift({ code, memo, status: 'unused', usedBy: null, createdAt: formatDateTimeNow() });
+          writeJSON(STORAGE_KEYS.REFERRAL_CODES, state.referralCodes);
+          appendActivityLog(`6자리 추천인코드 [${code}] 생성`);
+          broadcastUpdate('REFERRAL_CODE_GENERATED', { code });
+          if (byId('referralMemoInput')) byId('referralMemoInput').value = '';
+          renderReferrals();
+          showToast(`6자리 추천인코드 [${code}] 생성됨`);
+        });
+
+        byId('separatePointForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const uid = byId('sepPointUserIdInput')?.value.trim() || '';
+          const pts = Number(byId('sepPointAmountInput')?.value) || 0;
+          const memo = byId('sepPointMemoInput')?.value.trim() || '구매승인 별도 포인트 지급';
+          if (!uid || pts <= 0) return;
+          if (grantHeartsToMember(uid, pts, memo)) {
+            if (byId('sepPointAmountInput')) byId('sepPointAmountInput').value = '';
+            if (byId('sepPointMemoInput')) byId('sepPointMemoInput').value = '';
+            showToast(`회원 [${uid}]에게 별도 ${formatNum(pts)} 포인트 지급 완료`);
+          }
+        });
+
+        document.querySelectorAll('.jp-tpl-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const tpl = btn.getAttribute('data-jp-tpl') || '';
+            if (byId('adminSupportReplyInput')) {
+              byId('adminSupportReplyInput').value = tpl;
+              byId('adminSupportReplyInput').focus();
+            }
+          });
+        });
+
+        byId('adminSupportReplyForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = byId('adminSupportReplyInput');
+          const text = input?.value.trim() || '';
+          if (!text || !state.activeSupportThreadId) return;
+          const thread = state.supportThreads.find((t) => t.threadId === state.activeSupportThreadId);
+          if (!thread) return;
+          if (!Array.isArray(thread.messages)) thread.messages = [];
+          thread.messages = thread.messages.map((m) => (m && m.sender === 'user' ? { ...m, read: true } : m));
+          thread.messages.push({ sender: 'admin', text, time: formatTimeNow(), read: false });
+          thread.unreadCount = 0;
+          thread.lastUpdated = formatTimeNow();
+          writeSupportThreads(state.supportThreads);
+          appendActivityLog(`고객상담 [${thread.userId}]에 답장 전송`);
+          broadcastUpdate('SUPPORT_REPLY_SENT', { threadId: thread.threadId, userId: thread.userId });
+          if (input) input.value = '';
+          renderSupportSection();
+          renderChrome();
+        });
+
+        byId('createChatRoomForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = byId('roomTitleInput')?.value.trim() || '';
+          const allowedId = byId('roomAllowedIdInput')?.value.trim() || '';
+          const bio = byId('roomBioInput')?.value.trim() || `ID [${allowedId}] 전용 1:1 채팅방입니다.`;
+          if (!title || !allowedId) return;
+          const newRoomId = `room-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`;
+          clearChatRoomDeletedFlag(newRoomId);
+          const newRoom = {
+            id: newRoomId,
+            title,
+            allowedId,
+            bio,
+            messages: [{ id: `msg-${Date.now()}`, sender: 'LUMI 運営', senderId: 'admin', time: formatTimeNow(), text: `ID [${allowedId}] 様専用 1:1 ルームが開設されました。` }],
+          };
+          state.chatRooms = [newRoom, ...state.chatRooms.filter((r) => r && String(r.id) !== newRoomId)];
+          state.activeRoomId = newRoom.id; saveAdminViewState();
+          writeChatRooms(state.chatRooms);
+          appendActivityLog(`1:1 채팅방 '${title}' (허용ID: ${allowedId}) 생성`);
+          broadcastUpdate('ROOM_CREATED', { roomId: newRoom.id });
+          byId('createChatRoomForm')?.reset();
+          renderChatRoomsSection();
+          showToast('1:1 채팅방이 추가되었습니다.');
+        });
+
+        byId('deleteSelectedRoomBtn')?.addEventListener('click', async () => {
+          if (!state.activeRoomId) return;
+          const delId = String(state.activeRoomId);
+          markChatRoomDeleted(delId);
+          state.chatRooms = state.chatRooms.filter((r) => r && String(r.id) !== delId);
+          state.activeRoomId = state.chatRooms.length > 0 ? state.chatRooms[0].id : null; saveAdminViewState();
+          writeChatRooms(state.chatRooms);
+          state.localMutationLockUntil = Date.now() + 8000;
+          state.lastRemoteSnapshotTs = Date.now() + 2000;
+          appendActivityLog(`1:1 채팅방 [${delId}] 삭제`);
+          try {
+            if (syncChannel) syncChannel.postMessage({ source: 'admin', type: 'ROOM_DELETED', payload: { roomId: delId }, ts: Date.now() });
+          } catch (err) {}
+          const base = getRtdbRootUrl();
+          if (base) {
+            try {
+              await fetchWithTimeout(`${base}/snapshot/chatRooms.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(state.chatRooms),
+              });
+            } catch (err) {}
+          }
+          await pushSnapshotToCloud('ROOM_DELETED');
+          renderChatRoomsSection();
+          showToast('1:1 채팅방이 삭제되었습니다.');
+        });
+
+        document.querySelectorAll('.preset-gift-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const parts = (btn.getAttribute('data-preset-gift') || '').split('|');
+            sendGiftToActiveRoom(parts[0] || '🎁', parts[1] || 'ギフト', Number(parts[2]) || 100);
+          });
+        });
+
+        byId('manualGiftSendForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const icon = byId('manualGiftIconInput')?.value.trim() || '🎁';
+          const name = byId('manualGiftNameInput')?.value.trim() || '';
+          const cost = Number(byId('manualGiftCostInput')?.value) || 0;
+          sendGiftToActiveRoom(icon, name, cost);
+          if (byId('manualGiftNameInput')) byId('manualGiftNameInput').value = '';
+          if (byId('manualGiftCostInput')) byId('manualGiftCostInput').value = '';
+        });
+
+        byId('adminRoomMessageForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const room = state.chatRooms.find((r) => r.id === state.activeRoomId);
+          if (!room) return;
+          const input = byId('adminRoomMessageInput');
+          const text = input?.value.trim() || '';
+          if (!text) return;
+          const nowTs = Date.now();
+          if (state._lastRoomMsgSendTs && (nowTs - state._lastRoomMsgSendTs) < 350) return;
+          state._lastRoomMsgSendTs = nowTs;
+          if (!Array.isArray(room.messages)) room.messages = [];
+          const msgId = `msg-${nowTs}-${Math.random().toString(36).slice(2, 6)}`;
+          room.messages.push({
+            id: msgId,
+            sender: state.activeAdmin?.name || 'LUMI 運営',
+            senderId: 'admin',
+            time: formatTimeNow(),
+            text,
+          });
+          writeChatRooms(state.chatRooms);
+          broadcastUpdate('ROOM_MESSAGE_SENT', { roomId: room.id, msgId });
+          if (input) input.value = '';
+          renderChatRoomsSection();
+        });
+
+        byId('streamThumbUrlInput')?.addEventListener('input', (e) => {
+          const val = e.target.value.trim();
+          if (val && byId('streamThumbPreview')) {
+            state.uploadedThumbDataUrl = '';
+            byId('streamThumbPreview').src = val;
+          }
+        });
+
+        byId('streamAvatarUrlInput')?.addEventListener('input', (e) => {
+          const val = e.target.value.trim();
+          if (val && byId('streamAvatarPreview')) {
+            state.uploadedAvatarDataUrl = '';
+            byId('streamAvatarPreview').src = val;
+          }
+        });
+
+        byId('streamThumbFileInput')?.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const compressed = await compressImageFile(file, 360, 202, 0.52);
+          if (compressed) {
+            state.uploadedThumbDataUrl = compressed;
+            if (byId('streamThumbPreview')) byId('streamThumbPreview').src = compressed;
+          }
+        });
+
+        byId('streamAvatarFileInput')?.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const compressed = await compressImageFile(file, 72, 72, 0.58);
+          if (compressed) {
+            state.uploadedAvatarDataUrl = compressed;
+            if (byId('streamAvatarPreview')) byId('streamAvatarPreview').src = compressed;
+          }
+        });
+
+        byId('cancelStreamEditBtn')?.addEventListener('click', () => {
+          resetStreamEditForm();
+          renderStreamsSection();
+          showToast('방송 수정을 취소했습니다.');
+        });
+
+        byId('deleteSelectedSupportThreadBtn')?.addEventListener('click', async () => {
+          if (!state.activeSupportThreadId) return;
+          const delTid = String(state.activeSupportThreadId);
+          markSupportThreadDeleted(delTid);
+          state.supportThreads = state.supportThreads.filter((t) => t && String(t.threadId) !== delTid);
+          state.activeSupportThreadId = state.supportThreads.length > 0 ? state.supportThreads[0].threadId : null;
+          saveAdminViewState();
+          writeSupportThreads(state.supportThreads);
+          state.localMutationLockUntil = Date.now() + 8000;
+          state.lastRemoteSnapshotTs = Date.now() + 2000;
+          appendActivityLog(`고객상담 대화방 [${delTid}] 삭제`);
+          try {
+            if (syncChannel) syncChannel.postMessage({ source: 'admin', type: 'SUPPORT_THREAD_DELETED', payload: { threadId: delTid }, ts: Date.now() });
+          } catch (err) {}
+          await pushSnapshotToCloud('SUPPORT_THREAD_DELETED');
+          renderSupportSection();
+          renderChrome();
+          showToast('고객상담 대화방이 삭제되었습니다.');
+        });
+
+        byId('streamCreateForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const title = byId('streamTitleInput')?.value.trim() || '';
+          const streamer = byId('streamStreamerInput')?.value.trim() || '';
+          const [catId, catLabel] = (byId('streamCategorySelect')?.value || 'talk|プレミアムトーク').split('|');
+          const viewers = Math.max(0, Number(byId('streamViewersInput')?.value) || 0);
+          const desc = byId('streamDescInput')?.value.trim() || 'LUMI LIVE ライブ配信プログラム。';
+          if (!title || !streamer) return;
+
+          const urlThumb = byId('streamThumbUrlInput')?.value.trim() || '';
+          const urlAvatar = byId('streamAvatarUrlInput')?.value.trim() || '';
+          const existingEdit = state.editingStreamId
+            ? state.streams.find((item) => String(item.id) === String(state.editingStreamId))
+            : null;
+          const finalThumb = state.uploadedThumbDataUrl || urlThumb || (existingEdit && existingEdit.thumbnail) || `https://placehold.co/800x450/0A0A0A/FFFFFF?text=${encodeURIComponent(streamer)}`;
+          const finalAvatar = state.uploadedAvatarDataUrl || urlAvatar || (existingEdit && existingEdit.avatar) || `https://placehold.co/120x120/0A0A0A/FFFFFF?text=${encodeURIComponent(streamer.slice(0, 1))}`;
+
+          if (existingEdit) {
+            state.streams = state.streams.map((item) => {
+              if (String(item.id) !== String(existingEdit.id)) return item;
+              return {
+                ...item,
+                title,
+                streamer,
+                category: catId || 'talk',
+                categoryLabel: catLabel || 'プレミアムトーク',
+                viewers,
+                tags: ['LIVE', catLabel || 'STREAM'],
+                description: desc,
+                thumbnail: finalThumb,
+                avatar: finalAvatar,
+              };
+            });
+            writeStreams(state.streams);
+            appendActivityLog(`방송 [${existingEdit.id}] '${title}' (${streamer}) 수정 저장`);
+            broadcastUpdate('STREAM_UPDATED', { streamId: existingEdit.id });
+            resetStreamEditForm();
+            renderStreamsSection();
+            renderChrome();
+            showToast('방송 정보가 수정되었습니다.');
+            return;
+          }
+
+          const newStream = {
+            id: `ch-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
+            title, streamer, category: catId || 'talk', categoryLabel: catLabel || 'プレミアムトーク',
+            viewers, status: 'live', isLive: true, tags: ['LIVE', catLabel || 'STREAM'],
+            description: desc, thumbnail: finalThumb, avatar: finalAvatar,
+          };
+
+          state.streams.unshift(newStream);
+          writeStreams(state.streams);
+          appendActivityLog(`새 방송 '${title}' (${streamer}) 등록 및 방송시작`);
+          broadcastUpdate('STREAM_CREATED', { streamId: newStream.id });
+
+          resetStreamEditForm();
+          renderStreamsSection();
+          renderChrome();
+          showToast('방송이 등록되어 송출을 시작했습니다.');
+        });
+
+        byId('adminCommentForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const sender = byId('adminCommentSenderInput')?.value.trim() || 'LUMI 公式';
+          const text = byId('adminCommentTextInput')?.value.trim() || '';
+          if (!text) return;
+          state.liveComments.push({ sender, senderId: 'admin', time: formatTimeNow(), text });
+          writeLiveComments(state.liveComments);
+          appendActivityLog(`방송 댓글 추가: "${text}"`);
+          broadcastUpdate('LIVE_COMMENT_ADDED', { sender, text });
+          if (byId('adminCommentTextInput')) byId('adminCommentTextInput').value = '';
+          renderCommentsSection();
+          showToast('시청자 방송 채팅에 댓글이 반영되었습니다.');
+        });
+      }
+
+      function setupSyncListeners() {
+        window.addEventListener('storage', () => {
+          if (isWithdrawalEditingActive() || isAdminUserTypingInProtectedZone()) return;
+          loadData(true);
+          if (state.activeAdmin) { renderChrome(); renderActiveSection(); }
+        });
+        if (syncChannel) {
+          syncChannel.addEventListener('message', (event) => {
+            if (event && event.data && event.data.source === 'viewer') {
+              if (isWithdrawalEditingActive() || isAdminUserTypingInProtectedZone()) return;
+              loadData(true);
+              if (state.activeAdmin) { renderChrome(); renderActiveSection(); }
+            }
+          });
+        }
+        setInterval(() => {
+          try {
+            const isTyping = isAdminUserTypingInProtectedZone();
+            loadData(true);
+            if (state.activeAdmin) {
+              renderChrome();
+              if (isTyping) {
+                return;
+              }
+              if (['support', 'chatrooms', 'members', 'purchases', 'withdrawals', 'overview'].includes(state.activeSection)) {
+                renderActiveSection();
+              }
+            }
+          } catch (err) {}
+        }, 6000);
+      }
+
+      function initAdmin() {
+        try {
+          loadData(false);
+          bindEvents();
+          setupSyncListeners();
+          if (state.activeAdmin) enterAdminShell(state.activeAdmin);
+        } catch (err) { console.error('Admin init error:', err); }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAdmin);
+      } else {
+        initAdmin();
+      }
+    })();
+  </script>
+</body>
+</html>

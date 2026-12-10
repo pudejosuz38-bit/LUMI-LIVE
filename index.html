@@ -1,0 +1,2492 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LUMI LIVE — ラグジュアリー・ライブストリーミング</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFFFF;
+      color: #0A0A0A;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    .font-num { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #D4D4D4; border-radius: 9999px; }
+    .kakaotalk-surface {
+      background-color: #F4F5F7;
+      background-image: radial-gradient(#E2E4E9 1px, transparent 1px);
+      background-size: 16px 16px;
+    }
+    @keyframes pulseLive {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+    .live-dot { animation: pulseLive 1.6s ease-in-out infinite; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-anim { animation: fadeSlideUp 0.16s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-[#FFFFFF] text-[#0A0A0A] min-h-screen flex flex-col selection:bg-[#0A0A0A] selection:text-white">
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-[70] hidden max-w-sm rounded-2xl bg-[#0A0A0A] text-white px-4 py-3 text-xs sm:text-sm font-bold shadow-2xl border border-white/15 modal-anim">
+    <span id="toastMessage"></span>
+  </div>
+
+  <div id="drawerBackdrop" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-[2px] hidden">
+    <aside id="navDrawer" class="w-80 max-w-[85vw] h-full bg-white border-r border-[#E5E5E5] flex flex-col justify-between p-5 shadow-2xl overflow-y-auto custom-scroll modal-anim">
+      <div class="space-y-6">
+        <div class="flex items-center justify-between pb-4 border-b border-[#E5E5E5]">
+          <div class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-full bg-[#0A0A0A] text-white font-extrabold text-sm flex items-center justify-center">L</span>
+            <div>
+              <span class="font-extrabold tracking-[0.12em] text-sm text-[#0A0A0A] block leading-none">LUMI LIVE</span>
+              <span class="text-[10px] text-[#8A8A8A] tracking-widest uppercase mt-1 block">NAVIGATION</span>
+            </div>
+          </div>
+          <button id="closeDrawerBtn" type="button" aria-label="メニューを閉じる" class="w-8 h-8 rounded-full border border-[#E5E5E5] hover:border-[#0A0A0A] flex items-center justify-center text-xs font-bold cursor-pointer">✕</button>
+        </div>
+        <nav class="space-y-1.5">
+          <button type="button" data-drawer-nav="home" class="drawer-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#0A0A0A] hover:bg-[#FAFAFA] transition cursor-pointer"><span>📺 ホーム・ライブ一覧</span><span class="text-[10px] text-[#8A8A8A]">LIVE</span></button>
+          <button type="button" data-drawer-nav="packages" class="drawer-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#0A0A0A] hover:bg-[#FAFAFA] transition cursor-pointer"><span>💎 パッケージ購入</span><span class="text-[10px] px-2 py-0.5 rounded-full bg-[#0A0A0A] text-white">4周年</span></button>
+          <button type="button" data-drawer-nav="chatrooms" class="drawer-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#0A0A0A] hover:bg-[#FAFAFA] transition cursor-pointer"><span>💬 チャットルーム</span><span class="text-[10px] text-[#8A8A8A]">1:1 ID</span></button>
+          <button type="button" data-drawer-nav="support" class="drawer-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#0A0A0A] hover:bg-[#FAFAFA] transition cursor-pointer"><span>🎧 カスタマーサポート</span><span class="text-[10px] text-[#8A8A8A]">24H</span></button>
+          <button type="button" data-drawer-nav="mypage" class="drawer-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-[#0A0A0A] hover:bg-[#FAFAFA] transition cursor-pointer"><span>👤 マイページ</span><span class="text-[10px] text-[#8A8A8A]">MEMBER</span></button>
+        </nav>
+        <div class="pt-4 border-t border-[#E5E5E5] space-y-2.5">
+          <div class="flex items-center justify-between px-1">
+            <span class="text-[11px] font-bold tracking-wider text-[#8A8A8A] uppercase">配信中のチャンネル</span>
+            <span id="drawerLiveCount" class="font-num text-[11px] font-bold text-[#0A0A0A]">0</span>
+          </div>
+          <div id="drawerChannelsList" class="space-y-1.5"></div>
+        </div>
+      </div>
+      <div class="pt-4 border-t border-[#E5E5E5] space-y-2">
+        <div id="drawerUserCard" class="rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] p-3 text-xs">
+          <p class="font-bold text-[#0A0A0A]">ゲストモード</p>
+          <p class="text-[11px] text-[#525252] mt-0.5">テストアカウント: ID 111 / PW 111</p>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E5E5E5]">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2 sm:gap-4">
+      <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+        <button id="openDrawerBtn" type="button" aria-label="メニューを開く" class="w-10 h-10 rounded-full border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] flex items-center justify-center text-[#0A0A0A] transition cursor-pointer"><span class="text-base leading-none">☰</span></button>
+        <button id="brandLogoBtn" type="button" class="flex items-center gap-2.5 text-left cursor-pointer group">
+          <span class="w-9 h-9 rounded-full bg-[#0A0A0A] text-white font-extrabold text-sm flex items-center justify-center group-hover:bg-[#262626] transition">L</span>
+          <div class="flex flex-col">
+            <span class="font-extrabold tracking-[0.12em] text-sm sm:text-base text-[#0A0A0A] leading-none">LUMI LIVE</span>
+            <span class="hidden sm:inline-block text-[10px] tracking-[0.2em] text-[#8A8A8A] font-medium mt-1">ATELIER STREAM</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="hidden md:flex flex-1 max-w-md mx-2">
+        <div class="relative w-full">
+          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-[#8A8A8A]">🔍</span>
+          <input id="headerSearchInput" type="text" placeholder="配信者・番組名・タグを検索..." class="w-full h-10 pl-9 pr-4 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-xs sm:text-sm text-[#0A0A0A] placeholder-[#8A8A8A] focus:bg-white focus:border-[#0A0A0A] focus:outline-none transition" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button id="openCloudSyncBtn" type="button" class="hidden h-9 px-3 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-[11px] font-bold text-[#525252] items-center gap-1.5 transition cursor-pointer">
+          <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-[#0A0A0A]"></span>
+          <span id="headerSyncLabel">リアルタイム同期</span>
+        </button>
+        <button id="topPackagesBtn" type="button" class="hidden sm:inline-flex h-9 px-3.5 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-xs font-bold text-[#0A0A0A] items-center transition cursor-pointer">パッケージ</button>
+        <button id="topChatRoomsBtn" type="button" class="h-9 px-3 sm:px-3.5 rounded-full border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] text-xs font-bold text-[#0A0A0A] flex items-center gap-1 transition cursor-pointer"><span>💬</span><span class="hidden lg:inline">チャットルーム</span></button>
+        <button id="topSupportBtn" type="button" class="h-9 px-3 sm:px-3.5 rounded-full border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] text-xs font-bold text-[#0A0A0A] flex items-center gap-1 transition cursor-pointer"><span>🎧</span><span class="hidden lg:inline">カスタマーサポート</span></button>
+
+        <div id="guestAuthButtons" class="flex items-center gap-1.5">
+          <button id="openLoginModalBtn" type="button" class="h-9 px-3 sm:px-4 rounded-full border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] text-xs font-bold text-[#0A0A0A] transition cursor-pointer">ログイン</button>
+          <button id="openSignupModalBtn" type="button" class="h-9 px-3 sm:px-4 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs font-bold transition cursor-pointer">会員登録</button>
+        </div>
+
+        <div id="memberAuthButtons" class="hidden items-center gap-1.5">
+          <button id="openMyPageBtn" type="button" class="h-9 px-3 sm:px-4 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs font-bold flex items-center gap-1.5 transition cursor-pointer">
+            <span>マイページ</span>
+            <span id="headerMemberBadge" class="hidden sm:inline font-mono text-[11px] px-1.5 py-0.5 rounded-full bg-white/15"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="md:hidden px-3 pb-2.5">
+      <div class="relative w-full">
+        <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-[#8A8A8A]">🔍</span>
+        <input id="mobileSearchInput" type="text" placeholder="配信者・番組名・タグを検索..." class="w-full h-9 pl-9 pr-4 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-xs text-[#0A0A0A] placeholder-[#8A8A8A] focus:bg-white focus:border-[#0A0A0A] focus:outline-none transition" />
+      </div>
+    </div>
+  </header>
+
+  <div class="flex-1 max-w-[1600px] w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+    <section id="homeView" class="space-y-6">
+      <div class="flex items-center justify-between gap-3">
+        <div id="categoryPillsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
+        <div class="hidden sm:flex items-center gap-2 text-xs text-[#525252] shrink-0">
+          <span class="w-2 h-2 rounded-full bg-[#0A0A0A] live-dot"></span>
+          <span id="liveChannelsCountLabel" class="font-num font-bold text-[#0A0A0A]">0 チャンネル配信中</span>
+        </div>
+      </div>
+
+      <div id="theaterStage" class="hidden rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden shadow-sm">
+        <div class="grid grid-cols-1 xl:grid-cols-12">
+          <div class="xl:col-span-8 bg-[#0A0A0A] text-white flex flex-col justify-between">
+            <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="px-2.5 py-0.5 rounded-full bg-white text-[#0A0A0A] text-[10px] font-extrabold tracking-wider shrink-0">LIVE</span>
+                <h2 id="theaterTitle" class="text-xs sm:text-sm font-extrabold truncate">番組タイトル</h2>
+              </div>
+              <button id="closeTheaterBtn" type="button" class="px-3 py-1 rounded-full border border-white/25 hover:bg-white hover:text-[#0A0A0A] text-[11px] font-bold transition cursor-pointer shrink-0">閉じる ✕</button>
+            </div>
+
+            <div class="relative aspect-video w-full bg-[#111111] flex items-center justify-center p-4 sm:p-8 overflow-hidden">
+              <img id="theaterBackdropImg" src="https://placehold.co/1200x675/111111/FFFFFF?text=LUMI+LIVE+STAGE" alt="配信ステージ" class="absolute inset-0 w-full h-full object-cover opacity-25" onerror="this.src='https://placehold.co/1200x675/111111/FFFFFF?text=LUMI+LIVE+STAGE'" />
+              <div class="relative z-10 w-full max-w-xl rounded-2xl bg-white text-[#0A0A0A] border border-[#E5E5E5] p-5 sm:p-7 shadow-2xl text-center space-y-4">
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-[11px] font-extrabold text-[#0A0A0A]">
+                  <span>LUMI LIVE 視聴案内</span>
+                </div>
+                <div id="gateLoggedOutBox" class="space-y-4">
+                  <p id="gateLoggedOutMessage" class="text-sm sm:text-base font-extrabold text-[#0A0A0A] leading-relaxed">会員登録後、放送への入場が可能です。</p>
+                  <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                    <button id="gateSignupBtn" type="button" class="h-10 px-5 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold transition cursor-pointer">会員登録・ログインへ進む</button>
+                  </div>
+                </div>
+                <div id="gateLoggedInExpiredBox" class="hidden space-y-4">
+                  <p id="gateLoggedInExpiredMessage" class="text-sm sm:text-base font-extrabold text-[#0A0A0A] leading-relaxed">無料視聴時間が終了しました。お問い合わせはカスタマーサポートへ移動してください。</p>
+                  <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                    <button id="gateGoSupportBtn" type="button" class="h-10 px-6 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold transition cursor-pointer">カスタマーサポートへ移動</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 sm:px-6 bg-white text-[#0A0A0A] border-t border-[#E5E5E5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3 min-w-0">
+                <img id="theaterAvatarImg" src="https://placehold.co/120x120/0A0A0A/FFFFFF?text=L" alt="配信者" class="w-11 h-11 rounded-full object-cover border border-[#E5E5E5] shrink-0" onerror="this.src='https://placehold.co/120x120/0A0A0A/FFFFFF?text=L'" />
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span id="theaterStreamerName" class="text-sm font-extrabold text-[#0A0A0A] truncate">配信者名</span>
+                    <span id="theaterCategoryTag" class="px-2 py-0.5 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-[10px] font-bold text-[#525252]">カテゴリ</span>
+                  </div>
+                  <p id="theaterDesc" class="text-xs text-[#525252] truncate mt-0.5">番組説明</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span id="theaterViewersLabel" class="font-num text-xs font-extrabold px-3 py-1.5 rounded-full bg-[#FAFAFA] border border-[#E5E5E5]">0 視聴中</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="xl:col-span-4 border-t xl:border-t-0 xl:border-l border-[#E5E5E5] bg-white flex flex-col min-h-[340px] max-h-[540px]">
+            <div class="px-4 py-3 border-b border-[#E5E5E5] bg-[#FAFAFA] flex items-center justify-between">
+              <span class="text-xs font-extrabold text-[#0A0A0A]">ライブチャット</span>
+              <span class="text-[11px] text-[#8A8A8A]">リアルタイム同期</span>
+            </div>
+            <div id="theaterChatMessages" class="flex-1 p-4 space-y-3 overflow-y-auto custom-scroll text-xs"></div>
+            <form id="theaterChatForm" class="p-3 border-t border-[#E5E5E5] flex items-center gap-2">
+              <input id="theaterChatInput" type="text" placeholder="チャットメッセージを入力..." class="flex-1 h-9 px-3.5 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-xs focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+              <button type="submit" class="h-9 px-4 rounded-full bg-[#0A0A0A] text-white text-xs font-bold cursor-pointer">送信</button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-3">
+        <div class="flex items-center justify-between">
+          <h1 class="text-lg sm:text-xl font-extrabold text-[#0A0A0A] tracking-tight">おすすめのライブ配信</h1>
+          <span class="text-xs text-[#8A8A8A]">クリックして配信ステージを表示</span>
+        </div>
+        <div id="streamsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5"></div>
+      </div>
+    </section>
+
+    <section id="packageView" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[#E5E5E5]">
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.2em] text-[#8A8A8A] uppercase">LUMI COIN & PACKAGE</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-[#0A0A0A] mt-1">パッケージ購入</h1>
+        </div>
+        <button id="backFromPackageBtn" type="button" class="h-9 px-4 rounded-full border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] text-xs font-bold text-[#0A0A0A] transition cursor-pointer self-start sm:self-auto">← ライブ一覧へ戻る</button>
+      </div>
+      <div id="packageFeeEventBox" class="hidden rounded-2xl border border-[#0A0A0A] bg-[#0A0A0A] text-white p-4 sm:p-5 flex items-start sm:items-center justify-between gap-3 modal-anim">
+        <div class="space-y-1">
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-white text-[#0A0A0A] text-[10px] font-extrabold tracking-wider">4周年記念イベント</span>
+          <p id="packageFeeEventText" class="text-xs sm:text-sm font-bold leading-relaxed"></p>
+        </div>
+        <button id="closePackageFeeBoxBtn" type="button" class="text-xs text-white/75 hover:text-white cursor-pointer shrink-0">✕</button>
+      </div>
+      <div id="packagesGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5"></div>
+      <div class="rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-5 sm:p-7 space-y-4">
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.18em] text-[#8A8A8A] uppercase">CUSTOM COIN ORDER</p>
+          <h2 class="text-base sm:text-lg font-extrabold text-[#0A0A0A] mt-0.5">ご希望金額・カスタムコイン購入</h2>
+          <p class="text-xs text-[#525252] mt-1">購入コインと購入内容を入力して購入申請を送信できます。</p>
+        </div>
+        <form id="customPackageForm" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
+          <div class="md:col-span-4"><label for="customCoinInput" class="block text-xs font-bold text-[#0A0A0A] mb-1.5">購入コイン *</label><input id="customCoinInput" type="number" min="100" step="100" required placeholder="例: 10000" class="w-full h-11 px-4 rounded-xl bg-white border border-[#E5E5E5] text-xs sm:text-sm font-num text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none" /></div>
+          <div class="md:col-span-5"><label for="customNoteInput" class="block text-xs font-bold text-[#0A0A0A] mb-1.5">購入内容 *</label><input id="customNoteInput" type="text" required placeholder="例: 希望金額（¥80,000）カスタムチャージ" class="w-full h-11 px-4 rounded-xl bg-white border border-[#E5E5E5] text-xs sm:text-sm text-[#0A0A0A] focus:border-[#0A0A0A] focus:outline-none" /></div>
+          <div class="md:col-span-3"><button type="submit" class="w-full h-11 px-5 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold transition cursor-pointer">購入申請をする</button></div>
+        </form>
+      </div>
+    </section>
+
+    <section id="chatRoomsView" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[#E5E5E5]">
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.2em] text-[#8A8A8A] uppercase">1:1 ID VERIFIED ROOMS</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-[#0A0A0A] mt-1">チャットルーム</h1>
+          <p class="text-xs text-[#525252] mt-1">ログイン中アカウントのIDが部屋に許可されたIDと一致した場合のみ入室できます。</p>
+        </div>
+        <button id="backFromRoomsBtn" type="button" class="h-9 px-4 rounded-full border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] text-xs font-bold text-[#0A0A0A] transition cursor-pointer self-start sm:self-auto">← ライブ一覧へ戻る</button>
+      </div>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-4 rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden">
+          <div class="px-4 py-3 border-b border-[#E5E5E5] bg-[#FAFAFA] flex items-center justify-between">
+            <span class="text-xs font-extrabold text-[#0A0A0A]">ルーム一覧</span>
+            <span id="currentLoginIdBadge" class="font-mono text-[11px] font-bold text-[#525252]">ID: 未ログイン</span>
+          </div>
+          <div id="chatRoomsListContainer" class="divide-y divide-[#E5E5E5] max-h-[540px] overflow-y-auto custom-scroll"></div>
+        </div>
+        <div class="lg:col-span-8 rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden flex flex-col h-[560px] max-h-[560px]">
+          <div class="px-4 sm:px-5 py-3.5 border-b border-[#E5E5E5] bg-[#FAFAFA] flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <h2 id="activeRoomTitle" class="text-sm sm:text-base font-extrabold text-[#0A0A0A] truncate">ルームを選択してください</h2>
+              <p id="activeRoomSubtitle" class="text-[11px] text-[#525252] truncate">左側のルームをクリックするとID一致を確認して入室します。</p>
+            </div>
+            <span id="activeRoomAllowedBadge" class="font-mono text-[11px] font-bold px-2.5 py-1 rounded-full bg-[#0A0A0A] text-white shrink-0">ID: -</span>
+          </div>
+          <div id="roomMessagesContainer" class="flex-1 min-h-0 kakaotalk-surface p-4 sm:p-5 overflow-y-auto custom-scroll space-y-3">
+            <div class="h-full flex items-center justify-center text-xs text-[#8A8A8A] py-16">ルームを選択して入室してください。</div>
+          </div>
+          <form id="roomMessageForm" class="hidden p-3 sm:p-4 border-t border-[#E5E5E5] bg-white">
+            <div class="flex items-center gap-2">
+              <input id="roomMessageInput" type="text" placeholder="メッセージを入力してください..." class="flex-1 h-10 px-4 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-xs sm:text-sm text-[#0A0A0A] placeholder-[#8A8A8A] focus:bg-white focus:border-[#0A0A0A] focus:outline-none transition" />
+              <button type="submit" class="h-10 px-5 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold transition cursor-pointer shrink-0">送信</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section id="supportView" class="hidden space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[#E5E5E5]">
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.2em] text-[#8A8A8A] uppercase">CONCIERGE DESK</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-[#0A0A0A] mt-1">カスタマーサポート</h1>
+          <p class="text-xs text-[#525252] mt-1">視聴時間・パッケージ口座・保有ハート出金・チャットID認証についてご相談いただけます。</p>
+        </div>
+        <button id="backFromSupportBtn" type="button" class="h-9 px-4 rounded-full border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] text-xs font-bold text-[#0A0A0A] transition cursor-pointer self-start sm:self-auto">← ライブ一覧へ戻る</button>
+      </div>
+      <div class="rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden flex flex-col h-[560px] max-h-[560px]">
+        <div class="px-4 sm:px-6 py-3.5 border-b border-[#E5E5E5] bg-[#FAFAFA] flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <span class="w-9 h-9 rounded-full bg-[#0A0A0A] text-white text-xs font-extrabold flex items-center justify-center">L</span>
+            <div>
+              <h2 class="text-sm font-extrabold text-[#0A0A0A]">LUMI LIVE サポートデスク</h2>
+              <p class="text-[11px] text-[#525252]">リアルタイム対応中<span class="hidden">（管理者と双方向同期・既読表示対応）</span></p>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-white border border-[#E5E5E5] text-[11px] font-bold text-[#0A0A0A]">ONLINE</span>
+        </div>
+        <div class="px-4 py-2.5 border-b border-[#E5E5E5] bg-white flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <button type="button" data-prompt="無料視聴時間が終了しました。今後の視聴方法を教えてください。" class="support-chip px-3 py-1.5 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-[11px] font-bold text-[#0A0A0A] whitespace-nowrap cursor-pointer">無料視聴時間について</button>
+          <button type="button" data-prompt="パッケージ購入の振込口座を教えてください。" class="support-chip px-3 py-1.5 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-[11px] font-bold text-[#0A0A0A] whitespace-nowrap cursor-pointer">パッケージ口座案内</button>
+          <button type="button" data-prompt="保有ハートの出金手続きについて教えてください。" class="support-chip px-3 py-1.5 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-[11px] font-bold text-[#0A0A0A] whitespace-nowrap cursor-pointer">ハート出金手続き</button>
+          <button type="button" data-prompt="チャットルームのID認証について確認したいです。" class="support-chip px-3 py-1.5 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-[11px] font-bold text-[#0A0A0A] whitespace-nowrap cursor-pointer">チャットID認証確認</button>
+        </div>
+        <div id="supportMessagesContainer" class="flex-1 min-h-0 kakaotalk-surface p-4 sm:p-6 overflow-y-auto custom-scroll space-y-3.5"></div>
+        <form id="supportChatForm" class="p-3 sm:p-4 border-t border-[#E5E5E5] bg-white flex items-center gap-2">
+          <input id="supportPhotoInput" type="file" accept="image/*" class="hidden" />
+          <button id="supportPhotoBtn" type="button" title="写真を送信" class="w-10 h-10 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-[#0A0A0A] flex items-center justify-center transition cursor-pointer shrink-0">📷</button>
+          <input id="supportMessageInput" type="text" placeholder="お問い合わせ内容を入力してください..." class="flex-1 h-10 px-4 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-xs sm:text-sm text-[#0A0A0A] placeholder-[#8A8A8A] focus:bg-white focus:border-[#0A0A0A] focus:outline-none transition" />
+          <button type="submit" class="h-10 px-5 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold transition cursor-pointer shrink-0">送信</button>
+        </form>
+      </div>
+    </section>
+
+    <section id="myPageView" class="hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[#E5E5E5]">
+        <div>
+          <p class="text-[11px] font-bold tracking-[0.2em] text-[#8A8A8A] uppercase">MEMBER PROFILE & WITHDRAWAL</p>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-[#0A0A0A] mt-1">マイページ</h1>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="myPageLogoutBtn" type="button" class="h-9 px-4 rounded-full border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] text-xs font-bold text-[#0A0A0A] transition cursor-pointer">ログアウト</button>
+          <button id="backFromMyPageBtn" type="button" class="h-9 px-4 rounded-full bg-[#0A0A0A] text-white text-xs font-bold transition cursor-pointer">ライブ一覧へ戻る</button>
+        </div>
+      </div>
+
+      <div id="myPageNotLoggedInBox" class="hidden rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-8 text-center space-y-3">
+        <p class="text-sm font-extrabold text-[#0A0A0A]">ログインするとマイページ・保有ハート・出金申請をご利用いただけます。</p>
+        <div class="flex justify-center gap-2">
+          <button type="button" id="myPagePromptLoginBtn" class="h-10 px-5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold cursor-pointer">ログイン</button>
+          <button type="button" id="myPagePromptSignupBtn" class="h-10 px-5 rounded-full border border-[#E5E5E5] bg-white text-xs font-bold cursor-pointer">会員登録</button>
+        </div>
+      </div>
+
+      <div id="myPageContentBox" class="hidden grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 space-y-5">
+          <div class="rounded-2xl border border-[#E5E5E5] bg-white p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3.5">
+              <div>
+                <p id="mpNickname" class="text-base sm:text-lg font-extrabold text-[#0A0A0A]">-</p>
+                <p id="mpName" class="text-xs text-[#525252]">-</p>
+              </div>
+              <span id="mpGradeBadge" class="px-3 py-1 rounded-full bg-[#0A0A0A] text-white text-xs font-extrabold">VIP</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between py-1 border-b border-[#F3F4F6]"><span class="text-[#8A8A8A]">ID</span><span id="mpId" class="font-mono font-bold text-[#0A0A0A]">-</span></div>
+              <div class="flex justify-between py-1 border-b border-[#F3F4F6]"><span class="text-[#8A8A8A]">電話番号</span><span id="mpPhone" class="font-num font-bold text-[#0A0A0A]">-</span></div>
+              <div class="flex justify-between py-1"><span class="text-[#8A8A8A]">推薦人コード</span><span id="mpReferral" class="font-mono font-bold text-[#0A0A0A]">-</span></div>
+            </div>
+            <div class="rounded-2xl bg-[#0A0A0A] text-white p-4 sm:p-5">
+              <p class="text-[11px] font-bold tracking-wider text-white/70 uppercase">HELD HEARTS</p>
+              <p class="text-xs text-white/80 mt-0.5">保有ハート</p>
+              <p id="mpHeldHearts" class="font-num text-2xl sm:text-3xl font-extrabold mt-1">0 ♥</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-5">
+          <div class="rounded-2xl border border-[#E5E5E5] bg-white p-5 sm:p-6 space-y-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-[#0A0A0A]">保有ハート出金申請</h2>
+              <p class="text-xs text-[#525252] mt-0.5">申請と同時に保有ハートが差し引かれ、「待機」として管理画面へ送信されます。</p>
+            </div>
+            <form id="withdrawalForm" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs sm:text-sm">
+              <div><label for="wdNameInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">名前 *</label><input id="wdNameInput" type="text" required placeholder="口座名義・氏名" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+              <div><label for="wdBankNameInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">銀行名 *</label><input id="wdBankNameInput" type="text" required placeholder="例: 三菱UFJ銀行" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+              <div><label for="wdCardNumberInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">銀行カード番号 *</label><input id="wdCardNumberInput" type="text" required placeholder="例: 1234-5678-9012-3456" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] font-mono focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+              <div><label for="wdAmountInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">出金ハート数 *</label><input id="wdAmountInput" type="number" min="1" required placeholder="例: 1000" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] font-num focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+              <div class="sm:col-span-2 pt-1"><button type="submit" class="w-full h-11 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold transition cursor-pointer">出金申請を送信</button></div>
+            </form>
+          </div>
+          <div class="rounded-2xl border border-[#E5E5E5] bg-white p-5 sm:p-6 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm sm:text-base font-extrabold text-[#0A0A0A]">パッケージ購入履歴</h3>
+              <span id="mpPurchasedCountBadge" class="font-num text-[11px] font-bold text-[#525252]">0件</span>
+            </div>
+            <div id="purchaseHistoryContainer" class="divide-y divide-[#E5E5E5] text-xs"></div>
+          </div>
+          <div class="rounded-2xl border border-[#E5E5E5] bg-white p-5 sm:p-6 space-y-3">
+            <h3 class="text-sm sm:text-base font-extrabold text-[#0A0A0A]">出金申請履歴</h3>
+            <div id="withdrawalHistoryContainer" class="divide-y divide-[#E5E5E5] text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="authModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] hidden items-center justify-center p-4">
+    <div class="bg-white border border-[#E5E5E5] rounded-2xl w-full max-w-lg p-5 sm:p-7 shadow-2xl modal-anim max-h-[92vh] overflow-y-auto custom-scroll space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3.5">
+        <div class="flex items-center gap-2">
+          <button type="button" id="tabLoginBtn" class="px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#0A0A0A] text-white cursor-pointer">ログイン</button>
+          <button type="button" id="tabSignupBtn" class="px-4 py-1.5 rounded-full text-xs font-extrabold bg-[#FAFAFA] border border-[#E5E5E5] text-[#525252] cursor-pointer">会員登録</button>
+        </div>
+        <button type="button" id="closeAuthModalBtn" class="w-8 h-8 rounded-full border border-[#E5E5E5] hover:border-[#0A0A0A] flex items-center justify-center text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <div id="authErrorBox" class="hidden rounded-xl border border-[#D92638]/30 bg-[#D92638]/5 px-3.5 py-2.5 text-xs font-semibold text-[#D92638]"></div>
+      <form id="loginForm" class="space-y-3.5 text-xs sm:text-sm">
+        <div class="rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] p-3 text-xs text-[#525252] flex items-center justify-between">
+          <span>テストアカウント</span>
+          <span class="font-mono font-bold text-[#0A0A0A]">ID: 111 / PW: 111</span>
+        </div>
+        <div><label for="loginIdInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">ID *</label><input id="loginIdInput" type="text" required placeholder="IDを入力" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+        <div><label for="loginPasswordInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">パスワード *</label><input id="loginPasswordInput" type="password" required placeholder="パスワードを入力" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+        <button type="submit" class="w-full h-11 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold transition cursor-pointer">ログインする</button>
+      </form>
+      <form id="signupForm" class="hidden space-y-3 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label for="signupNameInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">名前 *</label><input id="signupNameInput" type="text" required placeholder="山田 太郎" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+          <div><label for="signupNicknameInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">ニックネーム *</label><input id="signupNicknameInput" type="text" required placeholder="ルミファン" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label for="signupIdInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">ID *</label><input id="signupIdInput" type="text" required placeholder="希望のID" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+          <div><label for="signupPasswordInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">パスワード *</label><input id="signupPasswordInput" type="password" required placeholder="パスワード" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div><label for="signupPhoneInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">電話番号 *</label><input id="signupPhoneInput" type="tel" required placeholder="090-1234-5678" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+          <div><label for="signupReferralInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">推薦人コード *</label><input id="signupReferralInput" type="text" required placeholder="6桁の数字コード（例: 111111）" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] font-mono focus:bg-white focus:border-[#0A0A0A] focus:outline-none" /></div>
+        </div>
+        <div class="rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] p-3.5 space-y-2 text-xs">
+          <label class="flex items-center gap-2 font-extrabold text-[#0A0A0A] cursor-pointer"><input id="agreeAllCheckbox" type="checkbox" class="w-4 h-4 accent-[#0A0A0A] rounded cursor-pointer" /><span>全員同意（利用規約・プライバシーポリシー・有料サービス規約にすべて同意）</span></label>
+          <div class="pl-6 space-y-1.5 text-[#525252]">
+            <label class="flex items-center gap-2 cursor-pointer"><input id="agreeTermsCheckbox" type="checkbox" required class="consent-item w-3.5 h-3.5 accent-[#0A0A0A] cursor-pointer" /><span>LUMI LIVE 利用規約への同意（必須）</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input id="agreePrivacyCheckbox" type="checkbox" required class="consent-item w-3.5 h-3.5 accent-[#0A0A0A] cursor-pointer" /><span>個人情報の取り扱いに関する同意（必須）</span></label>
+            <label class="flex items-center gap-2 cursor-pointer"><input id="agreeServiceCheckbox" type="checkbox" required class="consent-item w-3.5 h-3.5 accent-[#0A0A0A] cursor-pointer" /><span>配信視聴・ハート・パッケージ利用規約への同意（必須）</span></label>
+          </div>
+        </div>
+        <button type="submit" class="w-full h-11 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold transition cursor-pointer">会員登録を完了する</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="cloudSyncModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] hidden items-center justify-center p-4">
+    <div class="bg-white border border-[#E5E5E5] rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl modal-anim space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+        <h3 class="text-base font-extrabold text-[#0A0A0A]">リアルタイム・他端末同期設定</h3>
+        <button type="button" id="closeCloudSyncModalBtn" class="w-8 h-8 rounded-full border border-[#E5E5E5] flex items-center justify-center text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <form id="cloudSyncForm" class="space-y-3 text-xs sm:text-sm">
+        <div class="hidden">
+          <label for="cloudDbUrlInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">Supabase プロジェクト URL（任意）</label>
+          <input id="cloudDbUrlInput" type="url" placeholder="https://ijplbjuiwbpbjivombjk.supabase.co" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] font-mono text-xs focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+          <p class="text-[11px] text-[#737373] mt-1">Supabase プロジェクトの URL（例: https://xxxx.supabase.co）を入力してください。空欄時は既定の Supabase 設定を使用します。</p>
+        </div>
+        <div>
+          <label for="cloudChannelInput" class="block text-xs font-bold text-[#0A0A0A] mb-1">同期チャンネル名</label>
+          <input id="cloudChannelInput" type="text" value="lumi-live-main" class="w-full h-10 px-3.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] font-mono text-xs focus:bg-white focus:border-[#0A0A0A] focus:outline-none" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelCloudSyncBtn" class="h-9 px-4 rounded-full border border-[#E5E5E5] text-xs font-bold cursor-pointer">キャンセル</button>
+          <button type="submit" class="h-9 px-5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold cursor-pointer">保存して接続</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="noticeModal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[2px] hidden items-center justify-center p-4">
+    <div class="bg-white border border-[#E5E5E5] rounded-2xl w-full max-w-md p-5 sm:p-6 shadow-2xl modal-anim space-y-4">
+      <div class="flex items-center justify-between border-b border-[#E5E5E5] pb-3">
+        <h3 id="noticeModalTitle" class="text-base font-extrabold text-[#0A0A0A]">お知らせ</h3>
+        <button type="button" id="closeNoticeModalBtn" class="w-8 h-8 rounded-full border border-[#E5E5E5] flex items-center justify-center text-xs font-bold cursor-pointer">✕</button>
+      </div>
+      <p id="noticeModalBody" class="text-xs sm:text-sm text-[#0A0A0A] leading-relaxed font-medium"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="noticeModalGoSupportBtn" class="hidden h-9 px-4 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:border-[#0A0A0A] text-xs font-bold cursor-pointer">カスタマーサポートへ</button>
+        <button type="button" id="noticeModalConfirmBtn" class="h-9 px-5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold cursor-pointer">確認</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DEFAULT_FIREBASE_URL = 'https://lumi-live-9c9b9-default-rtdb.firebaseio.com';
+      const DEFAULT_SYNC_CHANNEL = 'lumi-live-main';
+
+      const STORAGE_KEYS = {
+        USERS: 'lumi_live_members_v2',
+        LEGACY_USERS: 'lumi_live_users_v1',
+        SESSION: 'lumi_live_session_v2',
+        LEGACY_SESSION: 'lumi_live_session_v1',
+        HEARTS: 'lumi_live_held_hearts_v1',
+        WITHDRAWALS: 'lumi_live_withdrawals_v1',
+        PURCHASES: 'lumi_live_purchases_v1',
+        LEGACY_ORDERS: 'lumi_live_package_orders_v1',
+        ORDERS_ALIAS: 'lumi_live_orders_v1',
+        SUPPORT_THREADS: 'lumi_live_support_threads_v1',
+        SUPPORT: 'lumi_live_support_v1',
+        LEGACY_SUPPORT: 'lumi_live_support_chats_v1',
+        CS_ALIAS: 'lumi_live_cs_v1',
+        CHAT_ROOMS: 'lumi_live_chat_rooms_v1',
+        LEGACY_CHAT_ROOMS: 'lumi_live_chatrooms_v1',
+        DELETED_CHAT_ROOMS: 'lumi_live_deleted_chat_rooms_v1',
+        DELETED_PURCHASES: 'lumi_live_deleted_purchases_v1',
+        DELETED_WITHDRAWALS: 'lumi_live_deleted_withdrawals_v1',
+        DELETED_USERS: 'lumi_live_deleted_users_v1',
+        DELETED_SUPPORT_THREADS: 'lumi_live_deleted_support_threads_v1',
+        STREAMS: 'lumi_live_streams_v1',
+        STREAMS_ALIAS: 'lumi_live_streams',
+        LIVE_CHAT: 'lumi_live_stream_chat_v1',
+        LIVE_CHAT_ALIAS: 'lumi_live_livechat_v1',
+        REFERRAL_CODES: 'lumi_live_referral_codes_v1',
+        CLOUD_CONFIG: 'lumi_live_cloud_sync_v1',
+      };
+
+      const TEST_USER_ID = '111';
+      const TEST_USER_PW = '111';
+      const DEFAULT_HELD_HEARTS = 50000;
+      const FEE_EVENT_NOTICE = 'シルバー手数料30%、ダイア手数料20%、VIP手数料10% — 現在4周年記念イベント中のため、手数料分はハートでお送りいたします。';
+      const PURCHASE_COMPLETE_ALERT = 'ご購入申請を受け付けました。口座に関するお問い合わせはカスタマーサポートへ移動してください。';
+
+      const CATEGORIES = [
+        { id: 'all', label: 'すべて' },
+        { id: 'talk', label: 'プレミアムトーク' },
+        { id: 'music', label: 'ラウンジ音楽' },
+        { id: 'fashion', label: 'ファッション・美容' },
+        { id: 'gaming', label: 'eスポーツ・ゲーム' },
+        { id: 'night', label: 'ミッドナイトサロン' },
+      ];
+
+      const DEFAULT_STREAMS = [
+        { id: 'ch-101', title: '銀座ナイトラウンジ｜今夜のスペシャル対談ライブ', streamer: 'アリア (ARIA)', category: 'talk', categoryLabel: 'プレミアムトーク', viewers: 3840, status: 'live', isLive: true, tags: ['ラグジュアリー', '生配信', 'VIP'], description: '東京・銀座から届けるプレミアムトーク＆リクエストセッション。', thumbnail: 'https://placehold.co/800x450/0A0A0A/FFFFFF?text=LUMI+LIVE+%7C+GINZA+TALK', avatar: 'https://placehold.co/120x120/0A0A0A/FFFFFF?text=A' },
+        { id: 'ch-102', title: 'ミッドナイト・ピアノ＆アンビエント・セッション', streamer: 'レン (REN)', category: 'music', categoryLabel: 'ラウンジ音楽', viewers: 2410, status: 'live', isLive: true, tags: ['4K高画質', 'ラウンジ', '深夜'], description: '静謐な夜の空間に響くグランドピアノ生演奏。', thumbnail: 'https://placehold.co/800x450/141414/FFFFFF?text=LUMI+LIVE+%7C+PIANO+LOUNGE', avatar: 'https://placehold.co/120x120/141414/FFFFFF?text=R' },
+        { id: 'ch-103', title: 'オートクチュール＆スキンケア新作レビュー', streamer: 'ミユ (MIYU)', category: 'fashion', categoryLabel: 'ファッション・美容', viewers: 1920, status: 'live', isLive: true, tags: ['ビューティー', '新作', '限定'], description: '最新コレクションとスキンケアルーティンを徹底解説。', thumbnail: 'https://placehold.co/800x450/1F1F1F/FFFFFF?text=LUMI+LIVE+%7C+ATELIER+STYLE', avatar: 'https://placehold.co/120x120/1F1F1F/FFFFFF?text=M' },
+        { id: 'ch-104', title: 'プロリーグ・スクリム観戦＆戦術アナリシス', streamer: 'カイ (KAI)', category: 'gaming', categoryLabel: 'eスポーツ・ゲーム', viewers: 5120, status: 'live', isLive: true, tags: ['eスポーツ', '解説', '人気'], description: 'トッププレイヤーの試合展開をリアルタイム分析。', thumbnail: 'https://placehold.co/800x450/0A0A0A/FFFFFF?text=LUMI+LIVE+%7C+PRO+STAGE', avatar: 'https://placehold.co/120x120/0A0A0A/FFFFFF?text=K' },
+      ];
+
+      const PACKAGES = [
+        { id: 'pkg-silver', name: 'シルバー', priceYen: 30000, hearts: 30000, badge: 'SILVER', subtitle: 'プレミアム視聴＆ハートスターター', image: 'https://placehold.co/640x360/1A1A1A/FFFFFF?text=SILVER+%C2%A530%2C000' },
+        { id: 'pkg-diamond', name: 'ダイヤ', priceYen: 50000, hearts: 50000, badge: 'DIAMOND', subtitle: 'ハイクラス配信＆限定特典パック', image: 'https://placehold.co/640x360/0A0A0A/FFFFFF?text=DIAMOND+%C2%A550%2C000' },
+        { id: 'pkg-quick', name: 'クイック換金', priceYen: 100000, hearts: 100000, badge: 'QUICK', subtitle: 'スピーディチャージ＆優先サポート', image: 'https://placehold.co/640x360/262626/FFFFFF?text=QUICK+%C2%A5100%2C000' },
+        { id: 'pkg-vip', name: 'VIP', priceYen: 150000, hearts: 150000, badge: 'VIP BLACK', subtitle: '最上位ブラック会員＆特別優待', image: 'https://placehold.co/640x360/050505/FFFFFF?text=VIP+%C2%A5150%2C000' },
+      ];
+
+      const DEFAULT_CHAT_ROOMS = [
+        { id: 'room-111', title: 'ID [111] 様専用 1:1 ルーム', allowedId: '111', bio: 'ログインIDが「111」の会員様専用の1:1チャットルームです。', messages: [{ sender: 'LUMI 運営', senderId: 'admin', time: '21:00', text: 'ID [111] 様専用ルームへようこそ。ご用件をお送りください。' }] },
+        { id: 'room-vip100', title: 'ID [vip100] 様専用 1:1 ルーム', allowedId: 'vip100', bio: 'ログインIDが「vip100」の会員様専用ルームです。', messages: [{ sender: 'LUMI 運営', senderId: 'admin', time: '21:15', text: 'VIP専用1:1ルームです。' }] },
+      ];
+
+      const DEFAULT_THEATER_CHAT = [
+        { sender: 'ルミ案内', time: '22:00', text: 'LUMI LIVE 配信ステージへようこそ。' },
+      ];
+
+      let syncChannel = null;
+      try {
+        if (typeof BroadcastChannel !== 'undefined') syncChannel = new BroadcastChannel('lumi_live_sync_channel');
+      } catch (err) { syncChannel = null; }
+
+      const state = {
+        activeView: 'home',
+        selectedCategory: 'all',
+        searchQuery: '',
+        selectedStreamId: null,
+        selectedRoomId: null,
+        deletedChatRooms: {},
+        users: [],
+        currentUser: null,
+        heldHearts: DEFAULT_HELD_HEARTS,
+        allStreams: [],
+        streams: [],
+        chatRooms: [],
+        supportMessages: [],
+        knownAdminReplyCount: 0,
+        withdrawals: [],
+        purchases: [],
+        referralCodes: [],
+        cloudConfig: { databaseUrl: DEFAULT_FIREBASE_URL, channel: DEFAULT_SYNC_CHANNEL },
+        cloudEventSource: null,
+        cloudPollTimer: null,
+        lastRemoteSnapshotTs: 0,
+        localMutationLockUntil: 0,
+        protectedHeartsUntil: 0,
+        protectedHeartsValue: null,
+        theaterChat: DEFAULT_THEATER_CHAT.slice(),
+      };
+
+
+      const VIEW_STATE_KEY = 'lumi_live_viewer_view_state_v1';
+
+      function saveViewerViewState() {
+        try {
+          sessionStorage.setItem(VIEW_STATE_KEY, JSON.stringify({
+            activeView: state.activeView || 'home',
+            selectedCategory: state.selectedCategory || 'all',
+            selectedStreamId: state.selectedStreamId || null,
+            selectedRoomId: state.selectedRoomId || null,
+          }));
+        } catch (err) {}
+      }
+
+      function restoreViewerViewState() {
+        try {
+          const raw = sessionStorage.getItem(VIEW_STATE_KEY);
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      const byId = (id) => { try { return document.getElementById(id); } catch (err) { return null; } };
+
+      function readJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw === null || raw === undefined) return fallback;
+          return JSON.parse(raw);
+        } catch (err) { return fallback; }
+      }
+
+      function writeJSON(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } catch (err) {}
+      }
+
+      function playReplyChime() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(784, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1046.5, ctx.currentTime + 0.12);
+          gain.gain.setValueAtTime(0.06, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.22);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.23);
+        } catch (err) {}
+      }
+
+      
+      
+      // === FIREBASE REALTIME DATABASE DIRECT SYNC BRIDGE (VIEWER) ===
+      
+      function detectFirebaseUrlFromStorage() {
+        const direct = readJSON(STORAGE_KEYS.CLOUD_CONFIG, null);
+        const rawDb = direct && typeof direct === 'object' ? String(direct.databaseUrl || '').trim().replace(/\/+$/, '') : '';
+        const cleanDb = (rawDb && !rawDb.includes('.supabase.co')) ? rawDb : DEFAULT_FIREBASE_URL;
+        const ch = (direct && typeof direct === 'object' && String(direct.channel || '').trim()) || DEFAULT_SYNC_CHANNEL;
+        return {
+          databaseUrl: cleanDb,
+          channel: ch,
+        };
+      }
+
+      function getRtdbRootUrl() {
+        const cfg = (typeof state !== 'undefined' && state && state.cloudConfig) ? state.cloudConfig : {};
+        let raw = '';
+        if (typeof detectFirebaseUrlFromStorage === 'function') {
+          try {
+            const det = detectFirebaseUrlFromStorage();
+            raw = String((cfg && cfg.databaseUrl) || (det && det.databaseUrl) || '').trim();
+          } catch (_) {}
+        }
+        if (!raw) raw = String(cfg.databaseUrl || DEFAULT_FIREBASE_URL || '').trim();
+        if (!raw || raw.includes('.supabase.co')) raw = DEFAULT_FIREBASE_URL;
+        return raw.replace(/\/+$/, '');
+      }
+
+      function getRtdbChannel() {
+        const cfg = (typeof state !== 'undefined' && state && state.cloudConfig) ? state.cloudConfig : {};
+        const ch = String(cfg.channel || DEFAULT_SYNC_CHANNEL || 'lumi-live-main').trim();
+        return (ch || 'lumi-live-main').replace(/[^a-zA-Z0-9_-]/g, '_');
+      }
+
+      function getRtdbNodeUrl(rowId) {
+        const root = getRtdbRootUrl();
+        if (!root) return '';
+        const channel = encodeURIComponent(getRtdbChannel());
+        const key = encodeURIComponent(String(rowId || 'main'));
+        return `${root}/channels/${channel}/${key}.json`;
+      }
+
+      async function rtdbReadRow(rowId) {
+        const url = getRtdbNodeUrl(rowId);
+        if (!url) return null;
+        try {
+          const res = await fetchWithTimeout(url, {
+            method: 'GET',
+            cache: 'no-store',
+          }, 5500);
+          if (!res || !res.ok) return null;
+          const val = await res.json();
+          if (!val || typeof val !== 'object') return null;
+          const payload = (val.payload && typeof val.payload === 'object') ? val.payload : val;
+          const updatedAt = Number(val.updated_at || val.updatedAt || payload.updatedAt || 0) || 0;
+          return {
+            id: String(rowId),
+            updated_at: updatedAt,
+            reason: val.reason || payload.reason || 'RTDB_SYNC',
+            payload
+          };
+        } catch (err) {
+          return null;
+        }
+      }
+
+      async function rtdbWriteRow(rowId, updatedAt, reason, payload) {
+        const url = getRtdbNodeUrl(rowId);
+        if (!url) return false;
+        const ts = Number(updatedAt) || Date.now();
+        const safePayload = (payload && typeof payload === 'object') ? payload : {};
+        const envelope = {
+          id: String(rowId),
+          updated_at: ts,
+          reason: String(reason || 'SYNC'),
+          payload: {
+            ...safePayload,
+            updatedAt: Number(safePayload.updatedAt) || ts,
+            reason: String(reason || 'SYNC')
+          }
+        };
+        try {
+          const res = await fetchWithTimeout(url, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(envelope)
+          }, 7000);
+          return Boolean(res && res.ok);
+        } catch (err) {
+          return false;
+        }
+      }
+
+
+      function readAllSupportThreads() {
+        const candidates = [
+          readJSON(STORAGE_KEYS.SUPPORT_THREADS, null),
+          readJSON(STORAGE_KEYS.SUPPORT, null),
+          readJSON(STORAGE_KEYS.LEGACY_SUPPORT, null),
+          readJSON(STORAGE_KEYS.CS_ALIAS, null),
+        ];
+        for (let i = 0; i < candidates.length; i += 1) {
+          if (Array.isArray(candidates[i]) && candidates[i].length > 0) return candidates[i];
+        }
+        return Array.isArray(candidates[0]) ? candidates[0] : [];
+      }
+
+      function writeAllSupportThreads(threads) {
+        const arr = Array.isArray(threads) ? threads : [];
+        writeJSON(STORAGE_KEYS.SUPPORT_THREADS, arr);
+        writeJSON(STORAGE_KEYS.SUPPORT, arr);
+        writeJSON(STORAGE_KEYS.LEGACY_SUPPORT, arr);
+        writeJSON(STORAGE_KEYS.CS_ALIAS, arr);
+      }
+
+      function writeAllOrders(orders) {
+        const arr = Array.isArray(orders) ? orders : [];
+        writeJSON(STORAGE_KEYS.PURCHASES, arr);
+        writeJSON(STORAGE_KEYS.LEGACY_ORDERS, arr);
+        writeJSON(STORAGE_KEYS.ORDERS_ALIAS, arr);
+      }
+
+      const VIEWER_STREAMS_TS_KEY = 'lumi_live_streams_updated_at_v1';
+
+      function getViewerStreamsUpdatedAt() {
+        try {
+          const v = Number(localStorage.getItem(VIEWER_STREAMS_TS_KEY) || '0');
+          return Number.isFinite(v) ? v : 0;
+        } catch (err) {
+          return 0;
+        }
+      }
+
+      function setViewerStreamsUpdatedAt(ts) {
+        const val = Number(ts) || Date.now();
+        window.__LUMI_VIEWER_STREAMS_TS__ = Math.max(Number(window.__LUMI_VIEWER_STREAMS_TS__ || 0), val);
+        try {
+          localStorage.setItem(VIEWER_STREAMS_TS_KEY, String(window.__LUMI_VIEWER_STREAMS_TS__));
+        } catch (err) {}
+        return window.__LUMI_VIEWER_STREAMS_TS__;
+      }
+
+      function writeAllStreams(streams, customTs = null) {
+        const arr = Array.isArray(streams) ? streams : [];
+        if (customTs) setViewerStreamsUpdatedAt(customTs);
+        window.__LUMI_VIEWER_STREAMS__ = arr;
+        try {
+          localStorage.removeItem(STORAGE_KEYS.STREAMS_ALIAS);
+          localStorage.removeItem(STORAGE_KEYS.LEGACY_USERS);
+          localStorage.removeItem(STORAGE_KEYS.LEGACY_CHAT_ROOMS);
+          localStorage.removeItem(STORAGE_KEYS.LEGACY_PURCHASES);
+          localStorage.removeItem(STORAGE_KEYS.ORDERS_ALIAS);
+          localStorage.removeItem(STORAGE_KEYS.LIVE_CHAT_ALIAS);
+        } catch (err) {}
+        try {
+          localStorage.setItem(STORAGE_KEYS.STREAMS, JSON.stringify(arr));
+        } catch (err) {
+          try {
+            const compactArr = arr.map((item, idx) => {
+              if (!item || typeof item !== 'object' || idx < 15) return item;
+              const copy = { ...item };
+              if (typeof copy.thumbnail === 'string' && copy.thumbnail.startsWith('data:')) {
+                copy.thumbnail = `https://placehold.co/800x450/0A0A0A/FFFFFF?text=${encodeURIComponent(copy.streamer || 'LUMI')}`;
+              }
+              if (typeof copy.avatar === 'string' && copy.avatar.startsWith('data:')) {
+                copy.avatar = `https://placehold.co/120x120/0A0A0A/FFFFFF?text=${encodeURIComponent((copy.streamer || 'L').slice(0, 1))}`;
+              }
+              return copy;
+            });
+            localStorage.setItem(STORAGE_KEYS.STREAMS, JSON.stringify(compactArr));
+          } catch (e2) {}
+        }
+      }
+      function writeAllLiveChat(msgs) {
+        const arr = Array.isArray(msgs) ? msgs : [];
+        writeJSON(STORAGE_KEYS.LIVE_CHAT, arr);
+        writeJSON(STORAGE_KEYS.LIVE_CHAT_ALIAS, arr);
+      }
+
+      function writeAllChatRooms(rooms) {
+        const arr = Array.isArray(rooms) ? rooms : [];
+        writeJSON(STORAGE_KEYS.CHAT_ROOMS, arr);
+        writeJSON(STORAGE_KEYS.LEGACY_CHAT_ROOMS, arr);
+      }
+
+            async function pushSharedSnapshotToCloud(reasonType = 'SYNC') {
+        const base = getRtdbRootUrl();
+        if (!base) return;
+        const nowTs = Date.now();
+        try {
+          const snapshotPayload = {
+            updatedAt: nowTs,
+            reason: reasonType,
+            users: mergeOnlinePresenceIntoUsers(state.users),
+            chatRooms: state.chatRooms,
+            deletedChatRooms: getViewerDeletedChatRoomsMap(),
+            deletedPurchases: readJSON(STORAGE_KEYS.DELETED_PURCHASES, {}) || {},
+            deletedWithdrawals: readJSON(STORAGE_KEYS.DELETED_WITHDRAWALS, {}) || {},
+            deletedUsers: readJSON(STORAGE_KEYS.DELETED_USERS, {}) || {},
+            deletedSupportThreads: getViewerDeletedSupportThreadsMap(),
+            supportThreads: readAllSupportThreads(),
+            withdrawals: state.withdrawals,
+            purchases: state.purchases,
+            referralCodes: state.referralCodes,
+            liveChat: state.theaterChat,
+          };
+          await rtdbWriteRow('main', nowTs, reasonType, snapshotPayload);
+        } catch (err) { console.error('[VIEWER PUSH SNAPSHOT ERR]', reasonType, err); }
+      }
+
+            function getViewerDeletedSupportThreadsMap() {
+        const stored = readJSON(STORAGE_KEYS.DELETED_SUPPORT_THREADS, null);
+        const mem = (state && typeof state.deletedSupportThreads === 'object' && state.deletedSupportThreads) ? state.deletedSupportThreads : {};
+        const merged = { ...(stored && typeof stored === 'object' ? stored : {}), ...mem };
+        const cleaned = {};
+        Object.keys(merged).forEach((k) => {
+          const key = String(k || '').trim();
+          if (!key) return;
+          const val = merged[k];
+          if (val === true || Number(val) > 0) {
+            cleaned[key] = Number(val) || Date.now();
+          }
+        });
+        return cleaned;
+      }
+
+      function mergeSupportThreadsSmart(localThreads, remoteThreads) {
+        const deletedMap = getViewerDeletedSupportThreadsMap();
+        const localArr = (Array.isArray(localThreads) ? localThreads : []).filter((t) => t && !deletedMap[String(t.threadId || `cs-${t.userId || 'guest'}`)]);
+        const remoteArr = (Array.isArray(remoteThreads) ? remoteThreads : []).filter((t) => t && !deletedMap[String(t.threadId || `cs-${t.userId || 'guest'}`)]);
+        if (remoteArr.length === 0) return localArr;
+        if (localArr.length === 0) return remoteArr;
+        const map = new Map();
+        const keyOf = (t) => String(t?.threadId || `cs-${t?.userId || 'guest'}`);
+        localArr.forEach((t) => { if (t) map.set(keyOf(t), t); });
+        remoteArr.forEach((rt) => {
+          if (!rt) return;
+          const k = keyOf(rt);
+          if (deletedMap[k]) return;
+          const lt = map.get(k);
+          if (!lt) {
+            map.set(k, rt);
+            return;
+          }
+          const lMsgs = Array.isArray(lt.messages) ? lt.messages : [];
+          const rMsgs = Array.isArray(rt.messages) ? rt.messages : [];
+          const msgMap = new Map();
+          const msgKey = (m, i) => (m && m.id) ? String(m.id) : `${String(m?.sender || '')}|${String(m?.time || '')}|${String(m?.text || '')}|${i}`;
+          [...lMsgs, ...rMsgs].forEach((m, i) => {
+            if (!m) return;
+            const k = msgKey(m, i);
+            const prev = msgMap.get(k);
+            msgMap.set(k, prev ? { ...prev, ...m, read: Boolean(prev.read || m.read) } : { ...m });
+          });
+          const mergedMsgs = Array.from(msgMap.values());
+          map.set(k, {
+            ...lt,
+            ...rt,
+            unreadCount: Math.min(Number(lt.unreadCount) || 0, Number(rt.unreadCount) || 0) === 0 && (Number(rt.unreadCount) || 0) === 0
+              ? 0
+              : (Number(rt.unreadCount) || 0),
+            messages: mergedMsgs,
+          });
+        });
+        return Array.from(map.values()).filter((t) => t && !deletedMap[keyOf(t)]);
+      }
+
+      function getViewerDeletedChatRoomsMap() {
+        const stored = readJSON(STORAGE_KEYS.DELETED_CHAT_ROOMS, null);
+        const mem = (state && typeof state.deletedChatRooms === 'object' && state.deletedChatRooms) ? state.deletedChatRooms : {};
+        const merged = { ...(stored && typeof stored === 'object' ? stored : {}), ...mem };
+        const cleaned = {};
+        Object.keys(merged).forEach((k) => {
+          const key = String(k || '').trim();
+          if (!key) return;
+          const val = merged[k];
+          if (val === true || Number(val) > 0) {
+            cleaned[key] = Number(val) || Date.now();
+          }
+        });
+        return cleaned;
+      }
+
+      function mergeChatRoomsViewerSmart(localRooms, remoteRooms) {
+        const deletedMap = getViewerDeletedChatRoomsMap();
+        const localArr = Array.isArray(localRooms) ? localRooms : [];
+        const remoteArr = Array.isArray(remoteRooms) ? remoteRooms : [];
+        const map = new Map();
+        remoteArr.forEach((rr) => {
+          if (!rr || !rr.id) return;
+          const key = String(rr.id);
+          if (deletedMap[key]) return;
+          map.set(key, { ...rr, messages: Array.isArray(rr.messages) ? [...rr.messages] : [] });
+        });
+        localArr.forEach((lr) => {
+          if (!lr || !lr.id) return;
+          const key = String(lr.id);
+          if (deletedMap[key]) return;
+          const rr = map.get(key);
+          if (!rr) {
+            map.set(key, { ...lr, messages: Array.isArray(lr.messages) ? [...lr.messages] : [] });
+            return;
+          }
+          const rMsgs = Array.isArray(rr.messages) ? rr.messages : [];
+          const lMsgs = Array.isArray(lr.messages) ? lr.messages : [];
+          const msgMap = new Map();
+          const fpOf = (m) => {
+            const gName = m && m.gift ? String(m.gift.name || '') : '';
+            const gCost = m && m.gift ? String(m.gift.cost || '') : '';
+            return `${String(m.senderId || m.sender || '')}|${String(m.time || '')}|${String(m.type || '')}|${gName}|${gCost}|${String(m.text || '').trim()}`;
+          };
+          [...rMsgs, ...lMsgs].forEach((m) => {
+            if (!m) return;
+            const fp = fpOf(m);
+            const normalizedMsg = {
+              ...m,
+              id: m.id ? String(m.id) : `fp-${encodeURIComponent(fp.slice(0, 64))}`,
+            };
+            const idKey = String(normalizedMsg.id);
+            const existingByFp = Array.from(msgMap.values()).find((ex) => fpOf(ex) === fp);
+            if (existingByFp) {
+              msgMap.set(String(existingByFp.id), { ...existingByFp, ...normalizedMsg, id: existingByFp.id });
+            } else if (!msgMap.has(idKey)) {
+              msgMap.set(idKey, normalizedMsg);
+            }
+          });
+          map.set(key, {
+            ...lr,
+            ...rr,
+            messages: Array.from(msgMap.values()),
+          });
+        });
+        return Array.from(map.values()).filter((r) => r && r.id && !deletedMap[String(r.id)]);
+      }
+
+      function mergeOrdersViewerSmart(localOrders, remoteOrders) {
+        const localArr = Array.isArray(localOrders) ? localOrders : [];
+        const remoteArr = Array.isArray(remoteOrders) ? remoteOrders : [];
+        const map = new Map();
+        localArr.forEach((o) => { if (o && o.id) map.set(String(o.id), { ...o }); });
+        remoteArr.forEach((ro) => {
+          if (!ro || !ro.id) return;
+          const key = String(ro.id);
+          const lo = map.get(key);
+          if (!lo) {
+            map.set(key, { ...ro });
+          } else {
+            const status = (ro.status && ro.status !== 'pending') ? ro.status : (lo.status || ro.status || 'pending');
+            map.set(key, { ...lo, ...ro, status });
+          }
+        });
+        return Array.from(map.values()).sort((a, b) => String(b.id).localeCompare(String(a.id)));
+      }
+
+      function applyCloudSnapshot(snap) {
+        if (!snap || typeof snap !== 'object') return;
+        const now = Date.now();
+        if (state.localMutationLockUntil && now < state.localMutationLockUntil) return;
+        const ts = Number(snap.updatedAt) || 0;
+        const prevTs = Number(state.lastRemoteSnapshotTs) || 0;
+        if (ts && prevTs && ts < prevTs - 2000) return;
+        if (ts && ts > prevTs) state.lastRemoteSnapshotTs = ts;
+
+        let changed = false;
+        if (snap.deletedPurchases && typeof snap.deletedPurchases === 'object') {
+          const mergedDelP = { ...(readJSON(STORAGE_KEYS.DELETED_PURCHASES, {}) || {}), ...snap.deletedPurchases };
+          writeJSON(STORAGE_KEYS.DELETED_PURCHASES, mergedDelP);
+          state.purchases = (Array.isArray(state.purchases) ? state.purchases : []).filter((o) => o && o.id && !mergedDelP[String(o.id)]);
+          writeJSON(STORAGE_KEYS.PURCHASES, state.purchases);
+          writeJSON(STORAGE_KEYS.LEGACY_ORDERS, state.purchases);
+          changed = true;
+        }
+        if (snap.deletedWithdrawals && typeof snap.deletedWithdrawals === 'object') {
+          const mergedDelW = { ...(readJSON(STORAGE_KEYS.DELETED_WITHDRAWALS, {}) || {}), ...snap.deletedWithdrawals };
+          writeJSON(STORAGE_KEYS.DELETED_WITHDRAWALS, mergedDelW);
+          state.withdrawals = (Array.isArray(state.withdrawals) ? state.withdrawals : []).filter((w) => w && w.id && !mergedDelW[String(w.id)]);
+          writeJSON(STORAGE_KEYS.WITHDRAWALS, state.withdrawals);
+          changed = true;
+        }
+        let mergedDelU = readJSON(STORAGE_KEYS.DELETED_USERS, {}) || {};
+        if (snap.deletedUsers && typeof snap.deletedUsers === 'object') {
+          mergedDelU = { ...mergedDelU, ...snap.deletedUsers };
+          writeJSON(STORAGE_KEYS.DELETED_USERS, mergedDelU);
+          changed = true;
+        }
+        if (Array.isArray(snap.users) && snap.users.length > 0) {
+          const nowTs = Date.now();
+          const curUser = state.currentUser && state.currentUser.id ? state.currentUser : null;
+          const localMap = new Map();
+          (Array.isArray(state.users) ? state.users : []).forEach((lu) => {
+            if (lu && lu.id != null) localMap.set(String(lu.id), lu);
+          });
+          const mergedUsers = snap.users.map((u) => {
+            if (!u) return u;
+            const lu = localMap.get(String(u.id)) || {};
+            const mergedGrade = normalizeGradeLabel(u.grade || lu.grade || '一般');
+            if (curUser && String(u.id) === String(curUser.id)) {
+              const seenTs = Math.max(Number(u.lastSeenAt) || 0, Number(u.lastActiveAt) || 0, Number(curUser.lastSeenAt) || 0, nowTs);
+              return { ...lu, ...u, grade: mergedGrade, lastSeenAt: seenTs, lastActiveAt: seenTs, online: true };
+            }
+            const lastTs = Number(u.lastSeenAt || u.lastActiveAt || lu.lastSeenAt || lu.lastActiveAt) || 0;
+            return { ...lu, ...u, grade: mergedGrade, online: Boolean(u.online) || (lastTs > 0 && (nowTs - lastTs) <= ONLINE_PRESENCE_WINDOW_MS) };
+          });
+          const activeFilteredUsers = mergedUsers.filter((u) => u && u.id != null && !mergedDelU[String(u.id)]);
+          writeJSON(STORAGE_KEYS.USERS, activeFilteredUsers);
+          writeJSON(STORAGE_KEYS.LEGACY_USERS, activeFilteredUsers);
+          state.users = activeFilteredUsers;
+          if (curUser && mergedDelU[String(curUser.id)]) {
+            state.currentUser = null;
+            localStorage.removeItem(STORAGE_KEYS.SESSION);
+            localStorage.removeItem(STORAGE_KEYS.LEGACY_SESSION);
+          }
+          const sess = readJSON(STORAGE_KEYS.SESSION, null) || readJSON(STORAGE_KEYS.LEGACY_SESSION, null);
+          if (sess && sess.id) {
+            const matched = mergedUsers.find((u) => u && String(u.id) === String(sess.id));
+            if (matched) {
+              const mergedSess = { ...sess, ...matched, grade: normalizeGradeLabel(matched.grade || sess.grade || '一般') };
+              writeJSON(STORAGE_KEYS.SESSION, mergedSess);
+              writeJSON(STORAGE_KEYS.LEGACY_SESSION, mergedSess);
+              if (typeof matched.hearts === 'number') {
+                const nowProtect = Date.now();
+                const useProtected = state.protectedHeartsUntil && nowProtect < state.protectedHeartsUntil && typeof state.protectedHeartsValue === 'number' && state.protectedHeartsValue > Number(matched.hearts);
+                const nextH = useProtected ? Math.max(0, Number(state.protectedHeartsValue) || 0) : Math.max(0, Number(matched.hearts) || 0);
+                writeJSON(STORAGE_KEYS.HEARTS, nextH);
+                state.heldHearts = nextH;
+                mergedSess.hearts = nextH;
+                writeJSON(STORAGE_KEYS.SESSION, mergedSess);
+                writeJSON(STORAGE_KEYS.LEGACY_SESSION, mergedSess);
+              }
+            }
+          }
+          changed = true;
+        }
+        if (Array.isArray(snap.streams) && snap.streams.length > 0) {
+          const snapStreamTs = Number(snap.streamsUpdatedAt || snap.updatedAt) || 0;
+          const localStreamTs = Math.max(getViewerStreamsUpdatedAt(), Number(window.__LUMI_VIEWER_STREAMS_TS__ || 0));
+          const hasLocalStreams = Array.isArray(state.allStreams) && state.allStreams.length > 0;
+          if (!hasLocalStreams || !localStreamTs || (snapStreamTs && snapStreamTs > localStreamTs + 500)) {
+            writeAllStreams(snap.streams, snapStreamTs || Date.now());
+            changed = true;
+          }
+        }
+        if (snap.deletedSupportThreads && typeof snap.deletedSupportThreads === 'object') {
+          const mergedDelSup = { ...getViewerDeletedSupportThreadsMap(), ...snap.deletedSupportThreads };
+          state.deletedSupportThreads = mergedDelSup;
+          writeJSON(STORAGE_KEYS.DELETED_SUPPORT_THREADS, mergedDelSup);
+          changed = true;
+        }
+        if (snap.deletedChatRooms && typeof snap.deletedChatRooms === 'object') {
+          const mergedDel = { ...getViewerDeletedChatRoomsMap(), ...snap.deletedChatRooms };
+          state.deletedChatRooms = mergedDel;
+          writeJSON(STORAGE_KEYS.DELETED_CHAT_ROOMS, mergedDel);
+          changed = true;
+        }
+        if (Array.isArray(snap.chatRooms)) {
+          const mergedRooms = mergeChatRoomsViewerSmart(state.chatRooms, snap.chatRooms);
+          writeAllChatRooms(mergedRooms);
+          changed = true;
+        }
+        if (Array.isArray(snap.supportThreads)) {
+          const mergedThreads = mergeSupportThreadsSmart(readAllSupportThreads(), snap.supportThreads);
+          writeAllSupportThreads(mergedThreads);
+          changed = true;
+        }
+        if (Array.isArray(snap.withdrawals)) {
+          state.withdrawals = snap.withdrawals;
+          writeJSON(STORAGE_KEYS.WITHDRAWALS, snap.withdrawals);
+          changed = true;
+        }
+        if (Array.isArray(snap.purchases)) {
+          const mergedOrders = mergeOrdersViewerSmart(state.purchases, snap.purchases);
+          writeAllOrders(mergedOrders);
+          changed = true;
+        }
+        if (Array.isArray(snap.referralCodes)) { writeJSON(STORAGE_KEYS.REFERRAL_CODES, snap.referralCodes); changed = true; }
+        if (Array.isArray(snap.liveChat) && snap.liveChat.length > 0) { writeAllLiveChat(snap.liveChat); changed = true; }
+        if (changed) refreshAllViewsFromStorage();
+      }
+
+      function fetchWithTimeout(url, options = {}, timeoutMs = 3500) {
+        const ms = Math.max(200, Number(timeoutMs) || 3500);
+        const externalSignal = options && options.signal ? options.signal : null;
+        if (externalSignal && externalSignal.aborted) {
+          return Promise.reject(
+            externalSignal.reason || new DOMException('Aborted', 'AbortError')
+          );
+        }
+        if (typeof AbortController === 'undefined') {
+          return new Promise((resolve, reject) => {
+            let settled = false;
+            const onAbort = () => {
+              if (settled) return;
+              settled = true;
+              clearTimeout(timer);
+              reject(externalSignal.reason || new DOMException('Aborted', 'AbortError'));
+            };
+            const timer = setTimeout(() => {
+              if (settled) return;
+              settled = true;
+              if (externalSignal && typeof externalSignal.removeEventListener === 'function') {
+                externalSignal.removeEventListener('abort', onAbort);
+              }
+              const err = new Error(`Request timed out after ${ms}ms`);
+              err.name = 'TimeoutError';
+              err.code = 'FETCH_TIMEOUT';
+              reject(err);
+            }, ms);
+            if (externalSignal && typeof externalSignal.addEventListener === 'function') {
+              externalSignal.addEventListener('abort', onAbort, { once: true });
+            }
+            fetch(url, options).then(
+              (res) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                if (externalSignal && typeof externalSignal.removeEventListener === 'function') {
+                  externalSignal.removeEventListener('abort', onAbort);
+                }
+                resolve(res);
+              },
+              (err) => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(timer);
+                if (externalSignal && typeof externalSignal.removeEventListener === 'function') {
+                  externalSignal.removeEventListener('abort', onAbort);
+                }
+                reject(err);
+              }
+            );
+          });
+        }
+
+        const controller = new AbortController();
+        let timedOut = false;
+        const onExternalAbort = () => {
+          try {
+            controller.abort(externalSignal.reason);
+          } catch (_) {
+            try { controller.abort(); } catch (err) {}
+          }
+        };
+        if (externalSignal && typeof externalSignal.addEventListener === 'function') {
+          externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+        }
+
+        const timer = setTimeout(() => {
+          timedOut = true;
+          const timeoutErr = new Error(`Request timed out after ${ms}ms`);
+          timeoutErr.name = 'TimeoutError';
+          timeoutErr.code = 'FETCH_TIMEOUT';
+          try {
+            controller.abort(timeoutErr);
+          } catch (_) {
+            try { controller.abort(); } catch (err) {}
+          }
+        }, ms);
+
+        const { signal: _ignoredSignal, ...restOptions } = options || {};
+        return fetch(url, { ...restOptions, signal: controller.signal })
+          .catch((err) => {
+            if (timedOut) {
+              const timeoutErr = new Error(`Request timed out after ${ms}ms`);
+              timeoutErr.name = 'TimeoutError';
+              timeoutErr.code = 'FETCH_TIMEOUT';
+              timeoutErr.cause = err;
+              throw timeoutErr;
+            }
+            throw err;
+          })
+          .finally(() => {
+            clearTimeout(timer);
+            if (externalSignal && typeof externalSignal.removeEventListener === 'function') {
+              externalSignal.removeEventListener('abort', onExternalAbort);
+            }
+          });
+      }
+
+            async function pullCloudStreamsOnce() {
+        const base = getRtdbRootUrl();
+        if (!base) return;
+        if (window.__LUMI_PULLING_STREAMS__) return;
+        window.__LUMI_PULLING_STREAMS__ = true;
+        try {
+          const row = await rtdbReadRow('streams_v1');
+          const data = row && row.payload && typeof row.payload === 'object' ? row.payload : null;
+          if (data && Array.isArray(data.streams) && data.streams.length > 0) {
+            const remoteTs = Number(data.updatedAt || row.updated_at) || 0;
+            const localTs = Math.max(getViewerStreamsUpdatedAt(), Number(window.__LUMI_VIEWER_STREAMS_TS__ || 0));
+            const hasLocalStreams = Array.isArray(state.allStreams) && state.allStreams.length > 0;
+            if (!hasLocalStreams || !localTs || (remoteTs && remoteTs > localTs + 500)) {
+              writeAllStreams(data.streams, remoteTs || Date.now());
+              refreshAllViewsFromStorage();
+            }
+          }
+        } catch (err) {
+        } finally {
+          window.__LUMI_PULLING_STREAMS__ = false;
+        }
+      }
+
+      async function pullCloudSnapshotOnce() {
+        const base = getRtdbRootUrl();
+        if (!base) return;
+        try {
+          const row = await rtdbReadRow('main');
+          const data = row && row.payload && typeof row.payload === 'object' ? row.payload : null;
+          if (data) applyCloudSnapshot(data);
+        } catch (err) {}
+        pullCloudStreamsOnce();
+      }
+
+      function connectCloudRealtime() {
+        if (state.cloudEventSource) {
+          try { state.cloudEventSource.close(); } catch (err) {}
+          state.cloudEventSource = null;
+        }
+        if (state.cloudStreamsEventSource) {
+          try { state.cloudStreamsEventSource.close(); } catch (err) {}
+          state.cloudStreamsEventSource = null;
+        }
+        if (state.cloudPollTimer) {
+          try { clearInterval(state.cloudPollTimer); } catch (err) {}
+          state.cloudPollTimer = null;
+        }
+        const dot = byId('headerSyncDot');
+        const label = byId('headerSyncLabel');
+        const base = getRtdbRootUrl();
+        if (!base) {
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#525252]';
+          if (label) label.textContent = 'ローカル・タブ同期';
+          return;
+        }
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-[#0A0A0A] live-dot';
+        if (label) label.textContent = 'クラウド同期中 (Firebase RTDB)';
+        pullCloudSnapshotOnce();
+        state.cloudPollTimer = setInterval(pullCloudSnapshotOnce, 2500);
+      }
+      function notifySync(type, payload = {}) {
+        state.localMutationLockUntil = Date.now() + 1200;
+        state.lastRemoteSnapshotTs = 0;
+        try {
+          if (syncChannel) syncChannel.postMessage({ source: 'viewer', type, payload, ts: Date.now() });
+        } catch (err) {}
+        pushSharedSnapshotToCloud(type);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function formatNumber(num) { return Number(num || 0).toLocaleString('ja-JP'); }
+
+      function formatTimeNow() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+      }
+
+      function formatDateTimeNow() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${formatTimeNow()}`;
+      }
+
+      function showToast(msg) {
+        const banner = byId('toastBanner');
+        const msgEl = byId('toastMessage');
+        if (!banner || !msgEl) return;
+        msgEl.textContent = msg;
+        banner.classList.remove('hidden');
+        try { clearTimeout(showToast._timer); } catch (err) {}
+        showToast._timer = setTimeout(() => { banner.classList.add('hidden'); }, 2800);
+      }
+
+      function showNoticeModal(title, body, options = {}) {
+        const modal = byId('noticeModal');
+        const titleEl = byId('noticeModalTitle');
+        const bodyEl = byId('noticeModalBody');
+        const supportBtn = byId('noticeModalGoSupportBtn');
+        if (!modal || !titleEl || !bodyEl) return;
+        titleEl.textContent = title || 'お知らせ';
+        bodyEl.textContent = body || '';
+        if (supportBtn) supportBtn.classList.toggle('hidden', !options.showSupport);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeNoticeModal() {
+        const modal = byId('noticeModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function getDefaultTestUser() {
+        return {
+          name: 'テスト会員', nickname: 'ルミテスト', id: TEST_USER_ID, password: TEST_USER_PW,
+          phone: '090-1111-1111', referralCode: '111111', agreedAll: true,
+          hearts: DEFAULT_HELD_HEARTS, grade: 'VIP', createdAt: '2026-01-01T00:00:00.000Z',
+        };
+      }
+
+      function loadStateFromStorage() {
+        state.cloudConfig = detectFirebaseUrlFromStorage();
+        writeJSON(STORAGE_KEYS.CLOUD_CONFIG, state.cloudConfig);
+
+        let rawUsers = readJSON(STORAGE_KEYS.USERS, null) || readJSON(STORAGE_KEYS.LEGACY_USERS, null);
+        let users = Array.isArray(rawUsers) ? rawUsers.filter((u) => u && u.id) : [];
+        if (!users.some((u) => String(u.id) === TEST_USER_ID)) {
+          users = [getDefaultTestUser(), ...users];
+        } else {
+          users = users.map((u) => (String(u.id) === TEST_USER_ID ? { ...getDefaultTestUser(), ...u, id: TEST_USER_ID, password: u.password || TEST_USER_PW, agreedAll: true } : u));
+        }
+        state.users = users;
+        writeJSON(STORAGE_KEYS.USERS, users);
+        writeJSON(STORAGE_KEYS.LEGACY_USERS, users);
+
+        const sessionUser = readJSON(STORAGE_KEYS.SESSION, null) || readJSON(STORAGE_KEYS.LEGACY_SESSION, null);
+        if (sessionUser && sessionUser.id) {
+          const matched = users.find((u) => String(u.id) === String(sessionUser.id));
+          state.currentUser = matched ? { ...matched } : { ...sessionUser };
+        } else {
+          state.currentUser = null;
+        }
+
+        const storedHearts = readJSON(STORAGE_KEYS.HEARTS, null);
+        if (state.currentUser) {
+          const memberObj = users.find((u) => String(u.id) === String(state.currentUser.id));
+          const resolvedHearts = memberObj && typeof memberObj.hearts === 'number' ? memberObj.hearts : typeof storedHearts === 'number' ? storedHearts : String(state.currentUser.id) === TEST_USER_ID ? DEFAULT_HELD_HEARTS : 0;
+          state.heldHearts = Math.max(0, Number(resolvedHearts) || 0);
+          state.currentUser.hearts = state.heldHearts;
+          const resolvedGrade = normalizeGradeLabel((memberObj && memberObj.grade) || state.currentUser.grade || '一般');
+          state.currentUser.grade = resolvedGrade;
+          if (memberObj) memberObj.grade = resolvedGrade;
+          writeJSON(STORAGE_KEYS.SESSION, state.currentUser);
+          writeJSON(STORAGE_KEYS.LEGACY_SESSION, state.currentUser);
+          writeJSON(STORAGE_KEYS.HEARTS, state.heldHearts);
+        } else {
+          state.heldHearts = typeof storedHearts === 'number' ? storedHearts : DEFAULT_HELD_HEARTS;
+        }
+
+        const rawStreams = Array.isArray(window.__LUMI_VIEWER_STREAMS__) && window.__LUMI_VIEWER_STREAMS__.length > 0
+          ? window.__LUMI_VIEWER_STREAMS__
+          : (readJSON(STORAGE_KEYS.STREAMS, null) || readJSON(STORAGE_KEYS.STREAMS_ALIAS, null));
+        if (Array.isArray(rawStreams) && rawStreams.length > 0) {
+          state.allStreams = rawStreams.filter((s) => Boolean(s));
+        } else {
+          state.allStreams = DEFAULT_STREAMS.map((item) => ({ ...item }));
+          writeAllStreams(state.allStreams);
+        }
+        state.streams = state.allStreams.filter((s) => s && String(s.status || 'live').toLowerCase() !== 'ended' && s.isLive !== false);
+        if (state.selectedStreamId && !state.streams.some((s) => s.id === state.selectedStreamId)) state.selectedStreamId = null;
+
+        const rawLiveChat = readJSON(STORAGE_KEYS.LIVE_CHAT, null) || readJSON(STORAGE_KEYS.LIVE_CHAT_ALIAS, null);
+        if (Array.isArray(rawLiveChat) && rawLiveChat.length > 0) {
+          state.theaterChat = rawLiveChat;
+        } else {
+          state.theaterChat = DEFAULT_THEATER_CHAT.slice();
+          writeAllLiveChat(state.theaterChat);
+        }
+
+        state.deletedChatRooms = getViewerDeletedChatRoomsMap();
+        const delMap = state.deletedChatRooms;
+        const rawRooms = readJSON(STORAGE_KEYS.CHAT_ROOMS, null) || readJSON(STORAGE_KEYS.LEGACY_CHAT_ROOMS, null);
+        if (Array.isArray(rawRooms)) {
+          state.chatRooms = rawRooms
+            .filter((r) => r && r.id && !delMap[String(r.id)])
+            .map((r) => ({ ...r, allowedId: String(r.allowedId || r.userId || r.targetId || ''), messages: Array.isArray(r.messages) ? r.messages : [] }));
+        } else {
+          state.chatRooms = DEFAULT_CHAT_ROOMS
+            .filter((r) => !delMap[String(r.id)])
+            .map((r) => ({ ...r, messages: [...r.messages] }));
+          writeAllChatRooms(state.chatRooms);
+        }
+        if (state.selectedRoomId && !state.chatRooms.some((r) => String(r.id) === String(state.selectedRoomId))) {
+          state.selectedRoomId = state.chatRooms.length > 0 ? state.chatRooms[0].id : null;
+        }
+        if (!state.selectedRoomId && state.chatRooms.length > 0) state.selectedRoomId = state.chatRooms[0].id;
+
+        const currentId = state.currentUser ? String(state.currentUser.id) : 'guest';
+        const allThreads = readAllSupportThreads();
+        const thread = allThreads.find((t) => String(t.userId) === currentId || String(t.threadId) === `cs-${currentId}`) || (currentId === 'guest' ? allThreads.find((t) => String(t.userId) === 'guest' || String(t.threadId) === 'cs-guest') : null);
+        state.supportMessages = thread && Array.isArray(thread.messages)
+          ? thread.messages
+          : [{ sender: 'admin', text: 'LUMI LIVE カスタマーサポートへようこそ。視聴時間・パッケージ口座・ハート出金・チャットID認証についてお気軽にお問い合わせください。', time: formatTimeNow(), read: true }];
+
+        const adminReplyCount = state.supportMessages.filter((m) => m.sender === 'admin').length;
+        if (state.knownAdminReplyCount > 0 && adminReplyCount > state.knownAdminReplyCount) {
+          playReplyChime();
+          showToast('カスタマーサポートから新しい返信が届きました。');
+        }
+        state.knownAdminReplyCount = adminReplyCount;
+
+        state.withdrawals = readJSON(STORAGE_KEYS.WITHDRAWALS, []);
+        state.purchases = readJSON(STORAGE_KEYS.PURCHASES, null) || readJSON(STORAGE_KEYS.LEGACY_ORDERS, null) || readJSON(STORAGE_KEYS.ORDERS_ALIAS, []);
+        state.referralCodes = readJSON(STORAGE_KEYS.REFERRAL_CODES, null) || [];
+      }
+
+
+      const GRADE_LABEL_MAP = {
+        '一般': '一般',
+        '일반': '一般',
+        'シルバー': 'シルバー',
+        '실버': 'シルバー',
+        'ダイヤ': 'ダイヤモンド',
+        'ダイヤモンド': 'ダイヤモンド',
+        '다이아': 'ダイヤモンド',
+        'クイック換金': 'クイック換金',
+        '퀵환전': 'クイック換金',
+        'VIP': 'VIP',
+      };
+      function normalizeGradeLabel(rawGrade) {
+        const clean = String(rawGrade || '').trim();
+        return GRADE_LABEL_MAP[clean] || clean || '一般';
+      }
+      function persistUserGrade(userId, newGrade) {
+        const normalizedGrade = normalizeGradeLabel(newGrade);
+        if (!userId) return;
+        state.users = state.users.map((u) => (String(u.id) === String(userId) ? { ...u, grade: normalizedGrade } : u));
+        writeJSON(STORAGE_KEYS.USERS, state.users);
+        writeJSON(STORAGE_KEYS.LEGACY_USERS, state.users);
+        if (state.currentUser && String(state.currentUser.id) === String(userId)) {
+          state.currentUser = { ...state.currentUser, grade: normalizedGrade };
+          writeJSON(STORAGE_KEYS.SESSION, state.currentUser);
+          writeJSON(STORAGE_KEYS.LEGACY_SESSION, state.currentUser);
+        }
+      }
+
+      function persistUserHearts(newHearts, lockMs = 15000) {
+        const clamped = Math.max(0, Number(newHearts) || 0);
+        state.heldHearts = clamped;
+        state.protectedHeartsValue = clamped;
+        state.protectedHeartsUntil = Date.now() + lockMs;
+        writeJSON(STORAGE_KEYS.HEARTS, clamped);
+        if (state.currentUser) {
+          state.currentUser.hearts = clamped;
+          writeJSON(STORAGE_KEYS.SESSION, state.currentUser);
+          writeJSON(STORAGE_KEYS.LEGACY_SESSION, state.currentUser);
+          state.users = state.users.map((u) => (String(u.id) === String(state.currentUser.id) ? { ...u, hearts: clamped } : u));
+          writeJSON(STORAGE_KEYS.USERS, state.users);
+          writeJSON(STORAGE_KEYS.LEGACY_USERS, state.users);
+        }
+      }
+
+      function switchView(viewName) {
+        state.activeView = viewName;
+        byId('homeView')?.classList.toggle('hidden', viewName !== 'home');
+        byId('packageView')?.classList.toggle('hidden', viewName !== 'packages');
+        byId('chatRoomsView')?.classList.toggle('hidden', viewName !== 'chatrooms');
+        byId('supportView')?.classList.toggle('hidden', viewName !== 'support');
+        byId('myPageView')?.classList.toggle('hidden', viewName !== 'mypage');
+
+        if (viewName === 'home') renderHomeView();
+        else if (viewName === 'packages') renderPackagesView();
+        else if (viewName === 'chatrooms') renderChatRoomsView();
+        else if (viewName === 'support') {
+          markAdminSupportMessagesReadForCurrentUser();
+          renderSupportView();
+        }
+        else if (viewName === 'mypage') renderMyPageView();
+        saveViewerViewState();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (err) {}
+      }
+
+      function renderHeaderAndDrawer() {
+        const guestBox = byId('guestAuthButtons');
+        const memberBox = byId('memberAuthButtons');
+        const badge = byId('headerMemberBadge');
+        const drawerUserCard = byId('drawerUserCard');
+
+        if (state.currentUser) {
+          guestBox?.classList.add('hidden');
+          memberBox?.classList.remove('hidden');
+          memberBox?.classList.add('flex');
+          if (badge) badge.textContent = `${formatNumber(state.heldHearts)} ♥ · ${state.currentUser.id}`;
+          if (drawerUserCard) drawerUserCard.innerHTML = `<p class="font-extrabold text-[#0A0A0A]">${escapeHtml(state.currentUser.nickname || state.currentUser.name)} 様</p><p class="font-mono text-[11px] text-[#525252] mt-0.5">ID: ${escapeHtml(state.currentUser.id)} · ${formatNumber(state.heldHearts)} ♥</p>`;
+        } else {
+          guestBox?.classList.remove('hidden');
+          memberBox?.classList.add('hidden');
+          memberBox?.classList.remove('flex');
+          if (drawerUserCard) drawerUserCard.innerHTML = `<p class="font-bold text-[#0A0A0A]">ゲストモード</p><p class="text-[11px] text-[#525252] mt-0.5">テストアカウント: ID 111 / PW 111</p>`;
+        }
+
+        const liveStreams = state.streams.filter((s) => s && String(s.status || 'live').toLowerCase() !== 'ended' && s.isLive !== false);
+        if (byId('drawerLiveCount')) byId('drawerLiveCount').textContent = String(liveStreams.length);
+        if (byId('liveChannelsCountLabel')) byId('liveChannelsCountLabel').textContent = `${liveStreams.length} チャンネル配信中`;
+
+        const drawerChannelsList = byId('drawerChannelsList');
+        if (drawerChannelsList) {
+          drawerChannelsList.innerHTML = liveStreams.map((ch) => {
+            const active = state.selectedStreamId === ch.id;
+            return `
+              <button type="button" data-drawer-stream="${escapeHtml(ch.id)}" class="drawer-stream-btn w-full flex items-center gap-2.5 p-2 rounded-xl text-left transition cursor-pointer ${active ? 'bg-[#0A0A0A] text-white' : 'hover:bg-[#FAFAFA] text-[#0A0A0A]'}">
+                <img src="${escapeHtml(ch.avatar || ch.thumbnail)}" alt="${escapeHtml(ch.streamer)}" class="w-7 h-7 rounded-full object-cover border border-[#E5E5E5] shrink-0" onerror="this.src='https://placehold.co/80x80/0A0A0A/FFFFFF?text=L'" />
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-bold truncate">${escapeHtml(ch.streamer)}</p>
+                  <p class="text-[10px] truncate ${active ? 'text-white/75' : 'text-[#8A8A8A]'}">${escapeHtml(ch.title)}</p>
+                </div>
+                <span class="font-num text-[10px] font-bold shrink-0">${formatNumber(ch.viewers)}</span>
+              </button>
+            `;
+          }).join('');
+          drawerChannelsList.querySelectorAll('.drawer-stream-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const sid = btn.getAttribute('data-drawer-stream');
+              closeDrawer();
+              switchView('home');
+              openTheaterStream(sid);
+            });
+          });
+        }
+      }
+
+      function openDrawer() { byId('drawerBackdrop')?.classList.remove('hidden'); }
+      function closeDrawer() { byId('drawerBackdrop')?.classList.add('hidden'); }
+
+      function renderCategoryPills() {
+        const container = byId('categoryPillsContainer');
+        if (!container) return;
+        container.innerHTML = CATEGORIES.map((cat) => {
+          const active = state.selectedCategory === cat.id;
+          return `<button type="button" data-cat="${escapeHtml(cat.id)}" class="cat-pill-btn h-9 px-4 rounded-full text-xs font-bold whitespace-nowrap transition cursor-pointer ${active ? 'bg-[#0A0A0A] text-white' : 'bg-[#FAFAFA] border border-[#E5E5E5] text-[#525252] hover:border-[#0A0A0A] hover:text-[#0A0A0A]'}">${escapeHtml(cat.label)}</button>`;
+        }).join('');
+        container.querySelectorAll('.cat-pill-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedCategory = btn.getAttribute('data-cat') || 'all';
+            saveViewerViewState();
+            renderCategoryPills();
+            renderStreamsGrid();
+          });
+        });
+      }
+
+      function getFilteredLiveStreams() {
+        const q = (state.searchQuery || '').trim().toLowerCase();
+        return state.streams
+          .filter((s) => s && String(s.status || 'live').toLowerCase() !== 'ended' && s.isLive !== false)
+          .filter((s) => {
+            if (state.selectedCategory !== 'all' && s.category !== state.selectedCategory) return false;
+            if (!q) return true;
+            return `${s.title || ''} ${s.streamer || ''} ${s.categoryLabel || ''} ${(s.tags || []).join(' ')}`.toLowerCase().includes(q);
+          });
+      }
+
+      function renderStreamsGrid() {
+        const grid = byId('streamsGrid');
+        if (!grid) return;
+        const list = getFilteredLiveStreams();
+        if (list.length === 0) {
+          grid.innerHTML = `<div class="col-span-full rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-10 text-center space-y-2"><p class="text-sm font-extrabold text-[#0A0A0A]">表示中のライブ配信がありません</p><p class="text-xs text-[#525252]">別のカテゴリまたは検索キーワードをお試しください。</p></div>`;
+          return;
+        }
+        grid.innerHTML = list.map((ch) => {
+          const avatar = ch.avatar || `https://placehold.co/120x120/0A0A0A/FFFFFF?text=${encodeURIComponent((ch.streamer || 'L').slice(0, 1))}`;
+          return `
+            <article data-stream-id="${escapeHtml(ch.id)}" class="stream-card group rounded-2xl border border-[#E5E5E5] bg-white hover:border-[#0A0A0A] overflow-hidden transition cursor-pointer flex flex-col justify-between shadow-2xs">
+              <div>
+                <div class="relative aspect-video bg-[#0A0A0A] overflow-hidden">
+                  <img loading="lazy" decoding="async" src="${escapeHtml(ch.thumbnail || 'https://placehold.co/800x450/0A0A0A/FFFFFF?text=LUMI+LIVE')}" alt="${escapeHtml(ch.title)}" class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300" onerror="this.src='https://placehold.co/800x450/0A0A0A/FFFFFF?text=LUMI+LIVE'" />
+                  <span class="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-[#0A0A0A]/90 text-white text-[10px] font-extrabold tracking-wider flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-white live-dot"></span>LIVE</span>
+                  <span class="font-num absolute bottom-3 right-3 px-2.5 py-0.5 rounded-full bg-black/75 text-white text-[11px] font-bold">${formatNumber(ch.viewers)} 視聴中</span>
+                </div>
+                <div class="p-4 flex items-start gap-3">
+                  <img src="${escapeHtml(avatar)}" alt="${escapeHtml(ch.streamer)}" class="w-10 h-10 rounded-full object-cover border border-[#E5E5E5] shrink-0 mt-0.5" onerror="this.src='https://placehold.co/100x100/0A0A0A/FFFFFF?text=L'" />
+                  <div class="min-w-0 flex-1 space-y-1">
+                    <h2 class="text-sm font-extrabold text-[#0A0A0A] line-clamp-2 leading-snug group-hover:underline">${escapeHtml(ch.title)}</h2>
+                    <p class="text-xs font-semibold text-[#525252] truncate">${escapeHtml(ch.streamer)}</p>
+                    <div class="flex flex-wrap items-center gap-1.5 pt-1"><span class="px-2 py-0.5 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-[10px] font-bold text-[#525252]">${escapeHtml(ch.categoryLabel || 'LIVE')}</span></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+        grid.querySelectorAll('.stream-card').forEach((card) => {
+          card.addEventListener('click', () => openTheaterStream(card.getAttribute('data-stream-id')));
+        });
+      }
+
+      function openTheaterStream(streamId) {
+        const ch = state.streams.find((s) => s.id === streamId && String(s.status || 'live').toLowerCase() !== 'ended' && s.isLive !== false);
+        if (!ch) return;
+        state.selectedStreamId = ch.id;
+        saveViewerViewState();
+        renderHeaderAndDrawer();
+        const stage = byId('theaterStage');
+        if (!stage) return;
+        stage.classList.remove('hidden');
+        if (byId('theaterTitle')) byId('theaterTitle').textContent = ch.title;
+        if (byId('theaterStreamerName')) byId('theaterStreamerName').textContent = ch.streamer;
+        if (byId('theaterCategoryTag')) byId('theaterCategoryTag').textContent = ch.categoryLabel || 'LIVE';
+        if (byId('theaterDesc')) byId('theaterDesc').textContent = ch.description || '';
+        if (byId('theaterViewersLabel')) byId('theaterViewersLabel').textContent = `${formatNumber(ch.viewers)} 視聴中`;
+        if (byId('theaterBackdropImg')) byId('theaterBackdropImg').src = ch.thumbnail || 'https://placehold.co/1200x675/111111/FFFFFF?text=LUMI+LIVE';
+        if (byId('theaterAvatarImg')) byId('theaterAvatarImg').src = ch.avatar || `https://placehold.co/120x120/0A0A0A/FFFFFF?text=${encodeURIComponent((ch.streamer || 'L').slice(0, 1))}`;
+
+        const loggedOutBox = byId('gateLoggedOutBox');
+        const expiredBox = byId('gateLoggedInExpiredBox');
+        if (state.currentUser) {
+          loggedOutBox?.classList.add('hidden');
+          expiredBox?.classList.remove('hidden');
+        } else {
+          loggedOutBox?.classList.remove('hidden');
+          expiredBox?.classList.add('hidden');
+        }
+        renderTheaterChat();
+        try { stage.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) {}
+      }
+
+      function renderTheaterChat() {
+        const box = byId('theaterChatMessages');
+        if (!box) return;
+        const list = Array.isArray(state.theaterChat) && state.theaterChat.length > 0 ? state.theaterChat : DEFAULT_THEATER_CHAT;
+        box.innerHTML = list.map((m) => `
+          <div class="rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] px-3 py-2 space-y-0.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[11px] font-extrabold text-[#0A0A0A]">${escapeHtml(m.sender || '視聴者')}</span>
+              <span class="font-num text-[10px] text-[#8A8A8A]">${escapeHtml(m.time || '')}</span>
+            </div>
+            <p class="text-xs text-[#0A0A0A] break-words">${escapeHtml(m.text || '')}</p>
+          </div>
+        `).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function renderHomeView() {
+        renderCategoryPills();
+        renderStreamsGrid();
+        if (state.selectedStreamId) {
+          if (state.streams.some((s) => s.id === state.selectedStreamId)) openTheaterStream(state.selectedStreamId);
+          else { state.selectedStreamId = null; byId('theaterStage')?.classList.add('hidden'); }
+        }
+      }
+
+      function submitPackageOrder(pkgName, priceYen, heartsAmount, customNote = '') {
+        const userId = state.currentUser ? String(state.currentUser.id) : 'guest';
+        const userName = state.currentUser ? String(state.currentUser.nickname || state.currentUser.name || userId) : 'ゲスト';
+        const order = {
+          id: `ord-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          userId, userName, packageName: pkgName, priceYen: Number(priceYen) || 0,
+          heartsAmount: Number(heartsAmount) || 0, customNote: customNote || '',
+          status: 'pending', createdAt: formatDateTimeNow(),
+        };
+        state.purchases.unshift(order);
+        writeAllOrders(state.purchases);
+        notifySync('PURCHASE_CREATED', { orderId: order.id, userId });
+        showNoticeModal('ご購入申請完了', PURCHASE_COMPLETE_ALERT, { showSupport: true });
+      }
+
+      function renderPackagesView() {
+        const feeBox = byId('packageFeeEventBox');
+        const feeText = byId('packageFeeEventText');
+        if (feeBox && feeText) { feeText.textContent = FEE_EVENT_NOTICE; feeBox.classList.remove('hidden'); }
+        const grid = byId('packagesGrid');
+        if (!grid) return;
+        grid.innerHTML = PACKAGES.map((pkg) => `
+          <div class="rounded-2xl border border-[#E5E5E5] bg-white overflow-hidden flex flex-col justify-between hover:border-[#0A0A0A] transition">
+            <div>
+              <div class="aspect-video bg-[#0A0A0A] overflow-hidden"><img src="${escapeHtml(pkg.image)}" alt="${escapeHtml(pkg.name)}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/640x360/0A0A0A/FFFFFF?text=LUMI+PACKAGE'" /></div>
+              <div class="p-4 sm:p-5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] text-[10px] font-extrabold text-[#0A0A0A]">${escapeHtml(pkg.badge)}</span>
+                  <span class="font-num text-xs font-bold text-[#525252]">${formatNumber(pkg.hearts)} ♥</span>
+                </div>
+                <h3 class="text-base sm:text-lg font-extrabold text-[#0A0A0A]">${escapeHtml(pkg.name)}</h3>
+                <p class="text-xs text-[#525252]">${escapeHtml(pkg.subtitle)}</p>
+                <p class="font-num text-xl font-extrabold text-[#0A0A0A] pt-1">¥${formatNumber(pkg.priceYen)}</p>
+              </div>
+            </div>
+            <div class="p-4 sm:p-5 pt-0"><button type="button" data-pkg-id="${escapeHtml(pkg.id)}" class="pkg-buy-btn w-full h-10 rounded-full bg-[#0A0A0A] hover:bg-[#262626] text-white text-xs sm:text-sm font-bold transition cursor-pointer">購入申請をする</button></div>
+          </div>
+        `).join('');
+        grid.querySelectorAll('.pkg-buy-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const pkg = PACKAGES.find((item) => item.id === btn.getAttribute('data-pkg-id'));
+            if (pkg) submitPackageOrder(pkg.name, pkg.priceYen, pkg.hearts, '');
+          });
+        });
+      }
+
+      function renderChatRoomsView() {
+        const badge = byId('currentLoginIdBadge');
+        if (badge) badge.textContent = state.currentUser ? `ID: ${state.currentUser.id}` : 'ID: 未ログイン';
+        const listEl = byId('chatRoomsListContainer');
+        if (!listEl) return;
+        if (!state.chatRooms || state.chatRooms.length === 0) {
+          listEl.innerHTML = `<div class="p-6 text-center text-xs text-[#8A8A8A]">利用可能なルームがありません。</div>`;
+          return;
+        }
+        if (!state.selectedRoomId || !state.chatRooms.some((r) => String(r.id) === String(state.selectedRoomId))) {
+          const curUid = state.currentUser ? String(state.currentUser.id) : '';
+          const matchedRoom = curUid ? state.chatRooms.find((r) => String(r.allowedId || r.userId || r.targetId || '') === curUid) : null;
+          state.selectedRoomId = matchedRoom ? matchedRoom.id : state.chatRooms[0].id;
+        }
+
+        listEl.innerHTML = state.chatRooms.map((room) => {
+          const allowedId = String(room.allowedId || room.userId || room.targetId || '');
+          const isSelected = room.id === state.selectedRoomId;
+          return `
+            <button type="button" data-room-id="${escapeHtml(room.id)}" class="chat-room-item w-full p-4 text-left transition cursor-pointer flex items-center justify-between gap-2 ${isSelected ? 'bg-[#F3F4F6]' : 'bg-white hover:bg-[#FAFAFA]'}">
+              <div class="min-w-0 flex-1 space-y-0.5">
+                <p class="text-xs sm:text-sm font-extrabold text-[#0A0A0A] truncate">${escapeHtml(room.title)}</p>
+                <p class="font-mono text-[11px] text-[#525252]">許可ID: ${escapeHtml(allowedId)}</p>
+              </div>
+              <span class="text-xs text-[#8A8A8A]">›</span>
+            </button>
+          `;
+        }).join('');
+
+        listEl.querySelectorAll('.chat-room-item').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedRoomId = btn.getAttribute('data-room-id');
+            saveViewerViewState();
+            renderChatRoomsView();
+          });
+        });
+
+        const room = state.chatRooms.find((r) => r.id === state.selectedRoomId);
+        const msgContainer = byId('roomMessagesContainer');
+        const msgForm = byId('roomMessageForm');
+        if (!room || !msgContainer) return;
+
+        const allowedId = String(room.allowedId || room.userId || room.targetId || '');
+        const currentUserId = state.currentUser ? String(state.currentUser.id) : '';
+        const isAllowed = Boolean(currentUserId) && currentUserId === allowedId;
+
+        if (byId('activeRoomTitle')) byId('activeRoomTitle').textContent = room.title;
+        if (byId('activeRoomSubtitle')) byId('activeRoomSubtitle').textContent = room.bio || '';
+        if (byId('activeRoomAllowedBadge')) byId('activeRoomAllowedBadge').textContent = `許可ID: ${allowedId}`;
+
+        if (!isAllowed) {
+          msgForm?.classList.add('hidden');
+          msgContainer.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center p-6 space-y-3">
+              <div class="w-12 h-12 rounded-full bg-white border border-[#E5E5E5] flex items-center justify-center text-lg font-extrabold">🔒</div>
+              <p class="text-sm font-extrabold text-[#0A0A0A]">許可されたID（${escapeHtml(allowedId)}）のみ入室できます</p>
+              <p class="text-xs text-[#525252] max-w-sm">${currentUserId ? `現在ログイン中のID（${escapeHtml(currentUserId)}）は本ルームの許可IDと一致しません。` : '入室するには対象IDアカウントでログインしてください。'}</p>
+              ${!currentUserId ? `<button type="button" id="roomNeedLoginBtn" class="h-9 px-5 rounded-full bg-[#0A0A0A] text-white text-xs font-bold cursor-pointer">ログインする</button>` : ''}
+            </div>
+          `;
+          byId('roomNeedLoginBtn')?.addEventListener('click', () => openAuthModal('login'));
+          return;
+        }
+
+        msgForm?.classList.remove('hidden');
+        const msgs = Array.isArray(room.messages) ? room.messages : [];
+        if (msgs.length === 0) {
+          msgContainer.innerHTML = `<p class="text-center text-xs text-[#8A8A8A] py-8">まだメッセージはありません。</p>`;
+          return;
+        }
+        msgContainer.innerHTML = msgs.map((m) => {
+          if (m.type === 'gift' || m.gift) {
+            const g = m.gift || { icon: '🎁', name: 'ギフト', cost: 0 };
+            return `
+              <div class="flex justify-start">
+                <div class="max-w-[82%] rounded-2xl border border-[#0A0A0A] bg-white p-3.5 shadow-sm space-y-1">
+                  <div class="flex items-center justify-between gap-2"><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-[#0A0A0A] text-white">GIFT</span><span class="font-num text-[10px] text-[#8A8A8A]">${escapeHtml(m.time || '')}</span></div>
+                  <p class="text-xs sm:text-sm font-extrabold text-[#0A0A0A]">${escapeHtml(g.icon || '🎁')} ${escapeHtml(g.name || 'ギフト')}（${formatNumber(g.cost || 0)} ♥）</p>
+                </div>
+              </div>
+            `;
+          }
+          if (String(m.senderId || '') === currentUserId) {
+            return `<div class="flex items-end justify-end gap-1.5"><span class="font-num text-[10px] text-[#8A8A8A]">${escapeHtml(m.time || '')}</span><div class="max-w-[75%] rounded-2xl rounded-br-sm bg-[#0A0A0A] text-white px-4 py-2.5 text-xs sm:text-sm leading-relaxed break-words">${escapeHtml(m.text || '')}</div></div>`;
+          }
+          return `
+            <div class="flex items-start gap-2">
+              <div class="w-8 h-8 rounded-full bg-white border border-[#E5E5E5] text-xs font-extrabold flex items-center justify-center shrink-0">${escapeHtml((m.sender || 'L').slice(0, 1))}</div>
+              <div class="max-w-[75%] space-y-1">
+                <p class="text-[11px] font-bold text-[#525252]">${escapeHtml(m.sender || 'LUMI 運営')}</p>
+                <div class="flex items-end gap-1.5">
+                  <div class="rounded-2xl rounded-tl-sm bg-white border border-[#E5E5E5] text-[#0A0A0A] px-4 py-2.5 text-xs sm:text-sm leading-relaxed break-words">${escapeHtml(m.text || '')}</div>
+                  <span class="font-num text-[10px] text-[#8A8A8A] shrink-0">${escapeHtml(m.time || '')}</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        msgContainer.scrollTop = msgContainer.scrollHeight;
+      }
+
+      const ONLINE_PRESENCE_WINDOW_MS = 20000;
+      function emitViewerOnlineHeartbeat() {
+        try {
+          if (!state.currentUser || !state.currentUser.id) return;
+          const uid = String(state.currentUser.id);
+          const nowTs = Date.now();
+          const curUser = {
+            ...state.currentUser,
+            lastSeenAt: nowTs,
+            lastActiveAt: nowTs,
+            online: true,
+          };
+          state.currentUser = curUser;
+          writeJSON(STORAGE_KEYS.SESSION, curUser);
+          writeJSON(STORAGE_KEYS.LEGACY_SESSION, curUser);
+
+          let matched = false;
+          state.users = (Array.isArray(state.users) ? state.users : []).map((u) => {
+            if (u && String(u.id) === uid) {
+              matched = true;
+              return { ...u, lastSeenAt: nowTs, lastActiveAt: nowTs, online: true };
+            }
+            return u;
+          });
+          if (!matched) {
+            state.users = [...(Array.isArray(state.users) ? state.users : []), curUser];
+          }
+          writeJSON(STORAGE_KEYS.USERS, state.users);
+          writeJSON(STORAGE_KEYS.LEGACY_USERS, state.users);
+          try {
+            if (syncChannel) syncChannel.postMessage({ source: 'viewer', type: 'MEMBER_ONLINE_HEARTBEAT', payload: { userId: uid, lastSeenAt: nowTs }, ts: nowTs });
+          } catch (e) {}
+          pushSharedSnapshotToCloud('MEMBER_ONLINE_HEARTBEAT');
+        } catch (err) {}
+      }
+
+      function mergeOnlinePresenceIntoUsers(usersList) {
+        const list = Array.isArray(usersList) ? usersList : [];
+        const nowTs = Date.now();
+        const activeUser = state.currentUser && state.currentUser.id ? state.currentUser : null;
+        return list.map((u) => {
+          if (!u) return u;
+          if (activeUser && String(u.id) === String(activeUser.id)) {
+            const seenTs = Math.max(Number(u.lastSeenAt) || 0, Number(activeUser.lastSeenAt) || 0, nowTs);
+            return { ...u, lastSeenAt: seenTs, lastActiveAt: seenTs, online: true };
+          }
+          const lastTs = Number(u.lastSeenAt || u.lastActiveAt) || 0;
+          return { ...u, online: lastTs > 0 && (nowTs - lastTs) <= ONLINE_PRESENCE_WINDOW_MS };
+        });
+      }
+
+      function markAdminSupportMessagesReadForCurrentUser() {
+        try {
+          if (!state.activeView || state.activeView !== 'support') return;
+          const currentId = state.currentUser ? String(state.currentUser.id) : 'guest';
+          const threads = readAllSupportThreads();
+          let anyChanged = false;
+          const updatedThreads = threads.map((t) => {
+            const isMatch = String(t.userId) === currentId || String(t.threadId) === `cs-${currentId}` || (currentId === 'guest' && (String(t.userId) === 'guest' || String(t.threadId) === 'cs-guest'));
+            if (!isMatch || !Array.isArray(t.messages)) return t;
+            let threadChanged = false;
+            const nextMsgs = t.messages.map((m) => {
+              if (m && m.sender === 'admin' && !m.read) {
+                threadChanged = true;
+                anyChanged = true;
+                return { ...m, read: true };
+              }
+              return m;
+            });
+            return threadChanged ? { ...t, messages: nextMsgs } : t;
+          });
+          if (anyChanged) {
+            writeAllSupportThreads(updatedThreads);
+            const activeThread = updatedThreads.find((t) => String(t.userId) === currentId || String(t.threadId) === `cs-${currentId}`) || (currentId === 'guest' ? updatedThreads.find((t) => String(t.userId) === 'guest' || String(t.threadId) === 'cs-guest') : null);
+            if (activeThread && Array.isArray(activeThread.messages)) {
+              state.supportMessages = activeThread.messages;
+            }
+            notifySync('SUPPORT_USER_READ_ADMIN', { userId: currentId });
+          } else if (Array.isArray(state.supportMessages)) {
+            let localChanged = false;
+            state.supportMessages = state.supportMessages.map((m) => {
+              if (m && m.sender === 'admin' && !m.read) {
+                localChanged = true;
+                return { ...m, read: true };
+              }
+              return m;
+            });
+            if (localChanged) {
+              const idx = updatedThreads.findIndex((t) => String(t.userId) === currentId || String(t.threadId) === `cs-${currentId}`);
+              if (idx !== -1) {
+                updatedThreads[idx] = { ...updatedThreads[idx], messages: [...state.supportMessages] };
+                writeAllSupportThreads(updatedThreads);
+                notifySync('SUPPORT_USER_READ_ADMIN', { userId: currentId });
+              }
+            }
+          }
+        } catch (err) {}
+      }
+
+      function persistSupportThreadMessage(text, imageDataUrl = '') {
+        const cleanText = String(text || '').trim();
+        const cleanImage = String(imageDataUrl || '').trim();
+        if (!cleanText && !cleanImage) return;
+        const nowTime = formatTimeNow();
+        const userId = state.currentUser ? String(state.currentUser.id) : 'guest';
+        const userName = state.currentUser ? String(state.currentUser.nickname || state.currentUser.name || userId) : 'ゲスト';
+        const threadId = `cs-${userId}`;
+        const userMsg = { id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, createdAt: Date.now(), sender: 'user', text: cleanText, ...(cleanImage ? { image: cleanImage } : {}), time: nowTime, read: false };
+        state.supportMessages.push(userMsg);
+
+        const threads = readAllSupportThreads();
+        const idx = threads.findIndex((t) => String(t.userId) === userId || String(t.threadId) === threadId);
+        if (idx === -1) {
+          threads.unshift({ threadId, userId, userName, unreadCount: 1, lastUpdated: nowTime, messages: [...state.supportMessages] });
+        } else {
+          const existingMsgs = Array.isArray(threads[idx].messages) ? threads[idx].messages : [];
+          existingMsgs.push(userMsg);
+          threads[idx] = { ...threads[idx], userId, userName, unreadCount: (Number(threads[idx].unreadCount) || 0) + 1, lastUpdated: nowTime, messages: existingMsgs };
+        }
+        writeAllSupportThreads(threads);
+        notifySync('SUPPORT_USER_MESSAGE', { threadId, userId, text: cleanText || '[画像]' });
+      }
+
+      function renderSupportView() {
+        markAdminSupportMessagesReadForCurrentUser();
+        const container = byId('supportMessagesContainer');
+        if (!container) return;
+        const list = Array.isArray(state.supportMessages) ? state.supportMessages : [];
+        container.innerHTML = list.map((msg) => {
+          const textHtml = msg.text ? `<div class="break-words">${escapeHtml(msg.text)}</div>` : '';
+          const imgHtml = msg.image ? `<img src="${msg.image}" alt="送信画像" onclick="window.open(this.src,'_blank')" class="max-w-[200px] sm:max-w-[240px] max-h-[240px] rounded-xl object-cover cursor-pointer ${msg.text ? 'mt-1.5' : ''}" />` : '';
+          if (msg.sender === 'user') {
+            return `<div class="flex items-end justify-end gap-1.5"><div class="text-right font-num text-[10px] text-[#8A8A8A] leading-tight"><div>${msg.read ? '既読' : '未読'}</div><div>${escapeHtml(msg.time || '')}</div></div><div class="max-w-[75%] rounded-2xl rounded-br-sm bg-[#0A0A0A] text-white px-4 py-2.5 text-xs sm:text-sm leading-relaxed">${textHtml}${imgHtml}</div></div>`;
+          }
+          const adminReadBadge = msg.read ? `<div class="text-[10px] font-bold text-[#0A0A0A]">既読</div>` : '';
+          return `<div class="flex items-start gap-2.5"><div class="w-8 h-8 rounded-full bg-[#0A0A0A] text-white text-xs font-extrabold flex items-center justify-center shrink-0">L</div><div class="max-w-[75%] space-y-1"><p class="text-[11px] font-bold text-[#525252]">LUMI サポート</p><div class="flex items-end gap-1.5"><div class="rounded-2xl rounded-tl-sm bg-white border border-[#E5E5E5] text-[#0A0A0A] px-4 py-2.5 text-xs sm:text-sm leading-relaxed">${textHtml}${imgHtml}</div><div class="text-left font-num text-[10px] text-[#8A8A8A] leading-tight shrink-0">${adminReadBadge}<div>${escapeHtml(msg.time || '')}</div></div></div></div></div>`;
+        }).join('');
+        container.scrollTop = container.scrollHeight;
+      }
+
+      function renderMyPageView() {
+        const notLoggedBox = byId('myPageNotLoggedInBox');
+        const contentBox = byId('myPageContentBox');
+        if (!state.currentUser) {
+          notLoggedBox?.classList.remove('hidden');
+          contentBox?.classList.add('hidden');
+          contentBox?.classList.remove('grid');
+          return;
+        }
+        notLoggedBox?.classList.add('hidden');
+        contentBox?.classList.remove('hidden');
+        contentBox?.classList.add('grid');
+
+        const latestMember = state.users.find((u) => String(u.id) === String(state.currentUser.id));
+        const myApprovedPurchases = (state.purchases || []).filter((p) => String(p.userId) === String(state.currentUser.id) && p.status === 'approved');
+        const lastApprovedPkg = myApprovedPurchases.length > 0 ? String(myApprovedPurchases[0].packageName || '') : '';
+        const pkgGradeRaw = lastApprovedPkg.includes('VIP')
+          ? 'VIP'
+          : (lastApprovedPkg.includes('クイック') || lastApprovedPkg.includes('퀵환전'))
+            ? 'クイック換金'
+            : (lastApprovedPkg.includes('ダイヤ') || lastApprovedPkg.includes('다이아'))
+              ? 'ダイヤモンド'
+              : (lastApprovedPkg.includes('シルバー') || lastApprovedPkg.includes('실버'))
+                ? 'シルバー'
+                : '';
+        const activeGrade = normalizeGradeLabel(pkgGradeRaw || (latestMember && latestMember.grade) || state.currentUser.grade || '一般');
+        state.currentUser.grade = activeGrade;
+
+        if (byId('mpNickname')) byId('mpNickname').textContent = state.currentUser.nickname || state.currentUser.name;
+        if (byId('mpName')) byId('mpName').textContent = `氏名: ${state.currentUser.name || '-'}`;
+        if (byId('mpGradeBadge')) byId('mpGradeBadge').textContent = activeGrade;
+        if (byId('mpId')) byId('mpId').textContent = state.currentUser.id;
+        if (byId('mpPhone')) byId('mpPhone').textContent = state.currentUser.phone || '-';
+        if (byId('mpReferral')) byId('mpReferral').textContent = state.currentUser.referralCode || '-';
+        if (byId('mpHeldHearts')) byId('mpHeldHearts').textContent = `${formatNumber(state.heldHearts)} ♥`;
+        if (byId('wdNameInput') && !byId('wdNameInput').value) byId('wdNameInput').value = state.currentUser.name || '';
+
+        const purHistEl = byId('purchaseHistoryContainer');
+        if (purHistEl) {
+          const myPurchases = (state.purchases || []).filter((p) => String(p.userId) === String(state.currentUser.id));
+          if (byId('mpPurchasedCountBadge')) byId('mpPurchasedCountBadge').textContent = `${myPurchases.length}件`;
+          if (myPurchases.length === 0) {
+            purHistEl.innerHTML = `<p class="py-6 text-center text-xs text-[#8A8A8A]">パッケージ購入履歴はありません。</p>`;
+          } else {
+            purHistEl.innerHTML = myPurchases.map((ord) => {
+              const isApproved = ord.status === 'approved';
+              const isRejected = ord.status === 'rejected';
+              const statusText = isApproved ? '購入済み (承認完了)' : isRejected ? '却下' : '審査中';
+              const badgeCls = isApproved
+                ? 'bg-[#0A0A0A] text-white'
+                : isRejected
+                ? 'bg-[#D92638] text-white'
+                : 'bg-[#FAFAFA] border border-[#0A0A0A] text-[#0A0A0A]';
+              return `
+                <div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="space-y-0.5">
+                    <p class="font-extrabold text-[#0A0A0A]">${escapeHtml(ord.packageName || 'パッケージ')} · ${formatNumber(ord.heartsAmount || 0)} ♥</p>
+                    <p class="text-[11px] text-[#525252]">金額: ¥${formatNumber(ord.priceYen || 0)}${ord.customNote ? ` · ${escapeHtml(ord.customNote)}` : ''} · <span class="font-num">${escapeHtml(ord.createdAt || '')}</span></p>
+                  </div>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold self-start sm:self-center ${badgeCls}">${escapeHtml(statusText)}</span>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+
+        const histEl = byId('withdrawalHistoryContainer');
+        if (histEl) {
+          const toJpWithdrawalStatus = (raw) => {
+            const val = String(raw || '').trim();
+            if (['キャンセル', '取消', '취소', 'cancel', 'cancelled'].includes(val)) return 'キャンセル';
+            if (['完了', '完成', '완료', '동의', '同意', 'approved', 'completed', 'done'].includes(val)) return '完了';
+            if (['エラー', '错误', '오류', 'error', 'rejected'].includes(val)) return 'エラー';
+            return '待機';
+          };
+          const myList = state.withdrawals.filter((w) => String(w.userId) === String(state.currentUser.id));
+          if (myList.length === 0) {
+            histEl.innerHTML = `<p class="py-6 text-center text-xs text-[#8A8A8A]">出金申請履歴はありません。</p>`;
+          } else {
+            histEl.innerHTML = myList.map((w) => {
+              const st = toJpWithdrawalStatus(w.status);
+              const badgeClass = st === '完了'
+                ? 'bg-[#0A0A0A] text-white'
+                : (st === 'エラー' || st === 'キャンセル')
+                  ? 'bg-[#D92638] text-white'
+                  : 'bg-[#FAFAFA] border border-[#0A0A0A] text-[#0A0A0A]';
+              return `<div class="py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"><div class="space-y-0.5"><p class="font-extrabold text-[#0A0A0A]">${formatNumber(w.amount)} ♥ · ${escapeHtml(w.bankName || '')} (${escapeHtml(w.cardNumber || '')})</p><p class="text-[11px] text-[#525252]">名義: ${escapeHtml(w.name || '')} · <span class="font-num">${escapeHtml(w.createdAt || '')}</span></p></div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold self-start sm:self-center ${badgeClass}">${escapeHtml(st)}</span></div>`;
+            }).join('');
+          }
+        }
+      }
+
+            function refreshAllViewsFromStorage() {
+        loadStateFromStorage();
+        if (state.currentUser) {
+          const usersNow = Array.isArray(state.users) ? state.users : [];
+          const sessNow = readJSON(STORAGE_KEYS.SESSION, null) || readJSON(STORAGE_KEYS.LEGACY_SESSION, null);
+          const storedH = readJSON(STORAGE_KEYS.HEARTS, null);
+          const matchedUser = usersNow.find((u) => u && String(u.id) === String(state.currentUser.id));
+          const nextHeartsRaw = (matchedUser && typeof matchedUser.hearts === 'number')
+            ? matchedUser.hearts
+            : (sessNow && String(sessNow.id) === String(state.currentUser.id) && typeof sessNow.hearts === 'number')
+              ? sessNow.hearts
+              : (typeof storedH === 'number' ? storedH : state.heldHearts);
+          const nextHearts = Math.max(0, Number(nextHeartsRaw) || 0);
+          state.heldHearts = nextHearts;
+          state.currentUser.hearts = nextHearts;
+          if (matchedUser) {
+            state.currentUser.grade = normalizeGradeLabel(matchedUser.grade || state.currentUser.grade || '一般');
+          }
+          writeJSON(STORAGE_KEYS.HEARTS, nextHearts);
+          writeJSON(STORAGE_KEYS.SESSION, state.currentUser);
+          writeJSON(STORAGE_KEYS.LEGACY_SESSION, state.currentUser);
+        }
+        renderHeaderAndDrawer();
+        if (state.activeView === 'home') renderHomeView();
+        else if (state.activeView === 'packages') renderPackagesView();
+        else if (state.activeView === 'chatrooms') renderChatRoomsView();
+        else if (state.activeView === 'support') renderSupportView();
+        else if (state.activeView === 'mypage') renderMyPageView();
+      }
+
+      function openAuthModal(tab = 'login') {
+        const modal = byId('authModal');
+        const loginTab = byId('tabLoginBtn');
+        const signupTab = byId('tabSignupBtn');
+        const loginForm = byId('loginForm');
+        const signupForm = byId('signupForm');
+        const errBox = byId('authErrorBox');
+        if (!modal) return;
+        errBox?.classList.add('hidden');
+        if (tab === 'signup') {
+          loginTab?.classList.replace('bg-[#0A0A0A]', 'bg-[#FAFAFA]');
+          loginTab?.classList.replace('text-white', 'text-[#525252]');
+          loginTab?.classList.add('border', 'border-[#E5E5E5]');
+          signupTab?.classList.remove('bg-[#FAFAFA]', 'border', 'border-[#E5E5E5]', 'text-[#525252]');
+          signupTab?.classList.add('bg-[#0A0A0A]', 'text-white');
+          loginForm?.classList.add('hidden');
+          signupForm?.classList.remove('hidden');
+        } else {
+          signupTab?.classList.replace('bg-[#0A0A0A]', 'bg-[#FAFAFA]');
+          signupTab?.classList.replace('text-white', 'text-[#525252]');
+          signupTab?.classList.add('border', 'border-[#E5E5E5]');
+          loginTab?.classList.remove('bg-[#FAFAFA]', 'border', 'border-[#E5E5E5]', 'text-[#525252]');
+          loginTab?.classList.add('bg-[#0A0A0A]', 'text-white');
+          signupForm?.classList.add('hidden');
+          loginForm?.classList.remove('hidden');
+        }
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeAuthModal() {
+        const modal = byId('authModal');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function showAuthError(msg) {
+        const errBox = byId('authErrorBox');
+        if (!errBox) return;
+        errBox.textContent = msg;
+        errBox.classList.remove('hidden');
+      }
+
+      function loginUserAccount(userObj) {
+        const cleanUser = { ...userObj };
+        state.currentUser = cleanUser;
+        writeJSON(STORAGE_KEYS.SESSION, cleanUser);
+        writeJSON(STORAGE_KEYS.LEGACY_SESSION, cleanUser);
+        const initialHearts = typeof cleanUser.hearts === 'number' ? cleanUser.hearts : String(cleanUser.id) === TEST_USER_ID ? DEFAULT_HELD_HEARTS : 0;
+        persistUserHearts(initialHearts);
+        closeAuthModal();
+        refreshAllViewsFromStorage();
+        emitViewerOnlineHeartbeat();
+        notifySync('USER_LOGGED_IN', { userId: cleanUser.id });
+        showToast(`${cleanUser.nickname || cleanUser.name} 様、ログインしました。`);
+      }
+
+      function isValidReferralCode(code) {
+        const clean = String(code || '').trim();
+        if (!/^\d{6}$/.test(clean)) return false;
+        if (clean === '111111') return true;
+        return state.referralCodes.some((item) => item && String(item.code) === clean && item.status !== 'used');
+      }
+
+      function markReferralCodeUsed(code, userId) {
+        const clean = String(code || '').trim();
+        if (!clean || clean === '111111') return;
+        state.referralCodes = state.referralCodes.map((item) => (item && String(item.code) === clean ? { ...item, status: 'used', usedBy: userId } : item));
+        writeJSON(STORAGE_KEYS.REFERRAL_CODES, state.referralCodes);
+      }
+
+      function bindEvents() {
+        byId('openDrawerBtn')?.addEventListener('click', openDrawer);
+        byId('closeDrawerBtn')?.addEventListener('click', closeDrawer);
+        byId('drawerBackdrop')?.addEventListener('click', (e) => { if (e.target === byId('drawerBackdrop')) closeDrawer(); });
+        document.querySelectorAll('.drawer-nav-btn').forEach((btn) => {
+          btn.addEventListener('click', () => { const nav = btn.getAttribute('data-drawer-nav'); closeDrawer(); if (nav) switchView(nav); });
+        });
+        byId('brandLogoBtn')?.addEventListener('click', () => switchView('home'));
+        byId('topPackagesBtn')?.addEventListener('click', () => switchView('packages'));
+        byId('topChatRoomsBtn')?.addEventListener('click', () => switchView('chatrooms'));
+        byId('topSupportBtn')?.addEventListener('click', () => switchView('support'));
+        byId('backFromPackageBtn')?.addEventListener('click', () => switchView('home'));
+        byId('backFromRoomsBtn')?.addEventListener('click', () => switchView('home'));
+        byId('backFromSupportBtn')?.addEventListener('click', () => switchView('home'));
+        byId('backFromMyPageBtn')?.addEventListener('click', () => switchView('home'));
+        byId('openMyPageBtn')?.addEventListener('click', () => switchView('mypage'));
+        byId('myPagePromptLoginBtn')?.addEventListener('click', () => openAuthModal('login'));
+        byId('myPagePromptSignupBtn')?.addEventListener('click', () => openAuthModal('signup'));
+
+        const syncSearch = (val) => { state.searchQuery = val; if (byId('headerSearchInput') && byId('headerSearchInput').value !== val) byId('headerSearchInput').value = val; if (byId('mobileSearchInput') && byId('mobileSearchInput').value !== val) byId('mobileSearchInput').value = val; if (state.activeView !== 'home') switchView('home'); else renderStreamsGrid(); };
+        byId('headerSearchInput')?.addEventListener('input', (e) => syncSearch(e.target.value));
+        byId('mobileSearchInput')?.addEventListener('input', (e) => syncSearch(e.target.value));
+
+        byId('closeTheaterBtn')?.addEventListener('click', () => { state.selectedStreamId = null; saveViewerViewState(); byId('theaterStage')?.classList.add('hidden'); renderHeaderAndDrawer(); });
+        byId('gateSignupBtn')?.addEventListener('click', () => openAuthModal('signup'));
+        byId('gateGoSupportBtn')?.addEventListener('click', () => switchView('support'));
+
+        byId('theaterChatForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inp = byId('theaterChatInput');
+          const txt = inp?.value.trim() || '';
+          if (!txt) return;
+          const sender = state.currentUser ? state.currentUser.nickname || state.currentUser.name || state.currentUser.id : 'ゲスト';
+          state.theaterChat.push({ sender, senderId: state.currentUser ? state.currentUser.id : 'guest', time: formatTimeNow(), text: txt });
+          writeAllLiveChat(state.theaterChat);
+          notifySync('LIVE_CHAT_MSG', { sender, text: txt });
+          if (inp) inp.value = '';
+          renderTheaterChat();
+        });
+
+        byId('closePackageFeeBoxBtn')?.addEventListener('click', () => byId('packageFeeEventBox')?.classList.add('hidden'));
+        byId('customPackageForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const coins = Number(byId('customCoinInput')?.value) || 0;
+          const note = byId('customNoteInput')?.value.trim() || '';
+          if (coins <= 0 || !note) return;
+          submitPackageOrder('カスタムコイン', coins, coins, note);
+          byId('customPackageForm')?.reset();
+        });
+
+        byId('roomMessageForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!state.currentUser || !state.selectedRoomId) return;
+          const room = state.chatRooms.find((r) => r.id === state.selectedRoomId);
+          if (!room) return;
+          const allowedId = String(room.allowedId || room.userId || room.targetId || '');
+          if (String(state.currentUser.id) !== allowedId) { showToast('許可されたIDのみメッセージを送信できます。'); return; }
+          const input = byId('roomMessageInput');
+          const text = input?.value.trim() || '';
+          if (!text) return;
+          if (!Array.isArray(room.messages)) room.messages = [];
+          const msgTime = formatTimeNow();
+          const msgId = `msg-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+          room.messages.push({
+            id: msgId,
+            sender: state.currentUser.nickname || state.currentUser.name || state.currentUser.id,
+            senderId: String(state.currentUser.id),
+            time: msgTime,
+            text
+          });
+          writeAllChatRooms(state.chatRooms);
+          notifySync('ROOM_MESSAGE', { roomId: room.id, userId: state.currentUser.id, msgId });
+          if (input) input.value = '';
+          renderChatRoomsView();
+        });
+
+        document.querySelectorAll('.support-chip').forEach((chip) => {
+          chip.addEventListener('click', () => { const p = chip.getAttribute('data-prompt') || ''; if (p) { persistSupportThreadMessage(p); renderSupportView(); } });
+        });
+        byId('supportPhotoBtn')?.addEventListener('click', () => {
+          byId('supportPhotoInput')?.click();
+        });
+
+        byId('supportPhotoInput')?.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            const img = new Image();
+            img.onload = () => {
+              const maxDim = 800;
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                else { w = Math.round((w * maxDim) / h); h = maxDim; }
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
+              persistSupportThreadMessage('', compressedDataUrl);
+              renderSupportView();
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+
+        byId('supportChatForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const input = byId('supportMessageInput');
+          const text = input?.value.trim() || '';
+          if (!text) return;
+          persistSupportThreadMessage(text);
+          if (input) input.value = '';
+          renderSupportView();
+        });
+
+        byId('withdrawalForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          if (!state.currentUser) { openAuthModal('login'); return; }
+          const name = byId('wdNameInput')?.value.trim() || '';
+          const bankName = byId('wdBankNameInput')?.value.trim() || '';
+          const cardNumber = byId('wdCardNumberInput')?.value.trim() || '';
+          const amount = Number(byId('wdAmountInput')?.value) || 0;
+          if (!name || !bankName || !cardNumber || amount <= 0) { showToast('すべての出金項目を正しく入力してください。'); return; }
+          if (amount > state.heldHearts) { showToast('保有ハートが不足しています。'); return; }
+          persistUserHearts(state.heldHearts - amount);
+          const wdItem = { id: `wd-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`, userId: String(state.currentUser.id), userName: String(state.currentUser.nickname || state.currentUser.name || state.currentUser.id), name, bankName, cardNumber, amount, status: '待機', createdAt: formatDateTimeNow() };
+          state.withdrawals.unshift(wdItem);
+          writeJSON(STORAGE_KEYS.WITHDRAWALS, state.withdrawals);
+          if (byId('wdAmountInput')) byId('wdAmountInput').value = '';
+          if (byId('wdCardNumberInput')) byId('wdCardNumberInput').value = '';
+          notifySync('WITHDRAWAL_CREATED', { wdId: wdItem.id, userId: state.currentUser.id, amount });
+          renderMyPageView();
+          renderHeaderAndDrawer();
+          showToast('出金申請を受け付けました（ステータス: 待機）。');
+        });
+
+        byId('myPageLogoutBtn')?.addEventListener('click', () => {
+          state.currentUser = null;
+          try { localStorage.removeItem(STORAGE_KEYS.SESSION); localStorage.removeItem(STORAGE_KEYS.LEGACY_SESSION); } catch (err) {}
+          refreshAllViewsFromStorage();
+          showToast('ログアウトしました。');
+        });
+
+        byId('openLoginModalBtn')?.addEventListener('click', () => openAuthModal('login'));
+        byId('openSignupModalBtn')?.addEventListener('click', () => openAuthModal('signup'));
+        byId('closeAuthModalBtn')?.addEventListener('click', closeAuthModal);
+        byId('tabLoginBtn')?.addEventListener('click', () => openAuthModal('login'));
+        byId('tabSignupBtn')?.addEventListener('click', () => openAuthModal('signup'));
+        byId('authModal')?.addEventListener('click', (e) => { if (e.target === byId('authModal')) closeAuthModal(); });
+
+        byId('agreeAllCheckbox')?.addEventListener('change', (e) => { const checked = Boolean(e.target.checked); document.querySelectorAll('.consent-item').forEach((cb) => { cb.checked = checked; }); });
+        document.querySelectorAll('.consent-item').forEach((cb) => { cb.addEventListener('change', () => { const all = Array.from(document.querySelectorAll('.consent-item')); if (byId('agreeAllCheckbox')) byId('agreeAllCheckbox').checked = all.every((item) => item.checked); }); });
+
+        byId('loginForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const inputId = byId('loginIdInput')?.value.trim() || '';
+          const inputPw = byId('loginPasswordInput')?.value.trim() || '';
+          if (!inputId || !inputPw) { showAuthError('IDとパスワードを入力してください。'); return; }
+          const matchedUser = state.users.find((u) => String(u.id) === inputId && String(u.password) === inputPw);
+          if (matchedUser) { loginUserAccount(matchedUser); return; }
+          if (inputId === TEST_USER_ID && inputPw === TEST_USER_PW) { loginUserAccount(getDefaultTestUser()); return; }
+          showAuthError('IDまたはパスワードが一致しません。テストアカウント（111 / 111）または登録済みIDをご確認ください。');
+        });
+
+        byId('signupForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const name = byId('signupNameInput')?.value.trim() || '';
+          const nickname = byId('signupNicknameInput')?.value.trim() || '';
+          const id = byId('signupIdInput')?.value.trim() || '';
+          const password = byId('signupPasswordInput')?.value.trim() || '';
+          const phone = byId('signupPhoneInput')?.value.trim() || '';
+          const referralCode = byId('signupReferralInput')?.value.trim() || '';
+          const agreedAll = Boolean(byId('agreeAllCheckbox')?.checked);
+          const allRequiredChecked = Array.from(document.querySelectorAll('.consent-item')).every((cb) => cb.checked);
+          if (!name || !nickname || !id || !password || !phone || !referralCode) { showAuthError('すべての必須項目を入力してください。'); return; }
+          if (!isValidReferralCode(referralCode)) { showAuthError('有効な6桁の数字推薦人コードを入力してください（例: 111111 または管理者が発行した6桁コード）。'); return; }
+          if (!allRequiredChecked) { showAuthError('必須の利用規約・同意項目にチェックを入れてください。'); return; }
+          if (state.users.some((u) => String(u.id) === id)) { showAuthError('すでに使用されているIDです。別のIDを入力してください。'); return; }
+          const newUser = { name, nickname, id, password, phone, referralCode, agreedAll: agreedAll || allRequiredChecked, hearts: 0, grade: '一般', createdAt: new Date().toISOString() };
+          state.users.push(newUser);
+          writeJSON(STORAGE_KEYS.USERS, state.users);
+          writeJSON(STORAGE_KEYS.LEGACY_USERS, state.users);
+          markReferralCodeUsed(referralCode, id);
+          byId('signupForm')?.reset();
+          loginUserAccount(newUser);
+          notifySync('USER_REGISTERED', { userId: id });
+        });
+
+        byId('openCloudSyncBtn')?.addEventListener('click', () => {
+          if (byId('cloudDbUrlInput')) byId('cloudDbUrlInput').value = state.cloudConfig.databaseUrl || DEFAULT_FIREBASE_URL;
+          if (byId('cloudChannelInput')) byId('cloudChannelInput').value = state.cloudConfig.channel || DEFAULT_SYNC_CHANNEL;
+          byId('cloudSyncModal')?.classList.remove('hidden');
+          byId('cloudSyncModal')?.classList.add('flex');
+        });
+        byId('closeCloudSyncModalBtn')?.addEventListener('click', () => {
+          byId('cloudSyncModal')?.classList.add('hidden');
+          byId('cloudSyncModal')?.classList.remove('flex');
+        });
+        byId('cancelCloudSyncBtn')?.addEventListener('click', () => {
+          byId('cloudSyncModal')?.classList.add('hidden');
+          byId('cloudSyncModal')?.classList.remove('flex');
+        });
+        byId('cloudSyncForm')?.addEventListener('submit', (e) => {
+          e.preventDefault();
+          state.cloudConfig = {
+            databaseUrl: (byId('cloudDbUrlInput')?.value || '').trim().replace(/\/+$/, '') || DEFAULT_FIREBASE_URL,
+            channel: (byId('cloudChannelInput')?.value || '').trim() || DEFAULT_SYNC_CHANNEL,
+          };
+          writeJSON(STORAGE_KEYS.CLOUD_CONFIG, state.cloudConfig);
+          emitViewerOnlineHeartbeat();
+          setInterval(emitViewerOnlineHeartbeat, 5000);
+          window.addEventListener('focus', emitViewerOnlineHeartbeat);
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) emitViewerOnlineHeartbeat();
+          });
+          connectCloudRealtime();
+          pushSharedSnapshotToCloud('VIEWER_SYNC_SAVE');
+          byId('cloudSyncModal')?.classList.add('hidden');
+          byId('cloudSyncModal')?.classList.remove('flex');
+          showToast('同期設定を保存しました。');
+        });
+
+        byId('closeNoticeModalBtn')?.addEventListener('click', closeNoticeModal);
+        byId('noticeModalConfirmBtn')?.addEventListener('click', closeNoticeModal);
+        byId('noticeModalGoSupportBtn')?.addEventListener('click', () => {
+          closeNoticeModal();
+          switchView('support');
+        });
+        byId('noticeModal')?.addEventListener('click', (e) => {
+          if (e.target === byId('noticeModal')) closeNoticeModal();
+        });
+      }
+
+            function setupRealtimeListeners() {
+        window.addEventListener('storage', () => {
+          refreshAllViewsFromStorage();
+        });
+        if (syncChannel) {
+          syncChannel.addEventListener('message', (event) => {
+            if (event && event.data && event.data.source === 'admin') {
+              const evType = event.data.type;
+              const evPayload = event.data.payload || {};
+              if (evType === 'ROOM_DELETED' && evPayload.roomId) {
+                const delMap = getViewerDeletedChatRoomsMap();
+                delMap[String(evPayload.roomId)] = Date.now();
+                state.deletedChatRooms = delMap;
+                writeJSON(STORAGE_KEYS.DELETED_CHAT_ROOMS, delMap);
+              }
+              if (evType === 'SUPPORT_THREAD_DELETED' && evPayload.threadId) {
+                const delSup = getViewerDeletedSupportThreadsMap();
+                delSup[String(evPayload.threadId)] = Date.now();
+                state.deletedSupportThreads = delSup;
+                writeJSON(STORAGE_KEYS.DELETED_SUPPORT_THREADS, delSup);
+              }
+              if ((evType === 'ROOM_GIFT_SENT' || evType === 'MEMBER_HEARTS_UPDATED' || evType === 'PURCHASE_UPDATED') && state.currentUser) {
+                const targetId = String(evPayload.targetUserId || evPayload.userId || '');
+                if (!targetId || targetId === String(state.currentUser.id)) {
+                  if (typeof evPayload.hearts === 'number') {
+                    persistUserHearts(evPayload.hearts);
+                  } else if (typeof evPayload.pointsAdded === 'number' && evPayload.pointsAdded > 0) {
+                    persistUserHearts((Number(state.heldHearts) || 0) + Number(evPayload.pointsAdded));
+                  }
+                  if (evType === 'ROOM_GIFT_SENT' && evPayload.giftName) {
+                    showToast(`선물 [${evPayload.giftName}] 수신! 보유 코인(하트) +${formatNumber(evPayload.pointsAdded || 0)}`);
+                  } else if (evType === 'PURCHASE_UPDATED' && evPayload.status === 'approved') {
+                    showToast('パッケージ購入が承認され、ハートと会員ランクが反映されました。');
+                  }
+                }
+              }
+              if (evType === 'MEMBER_GRADE_UPDATED' && evPayload.grade && state.currentUser && (!evPayload.userId || String(evPayload.userId) === String(state.currentUser.id))) {
+                persistUserGrade(state.currentUser.id, evPayload.grade);
+              }
+              refreshAllViewsFromStorage();
+            }
+          });
+        }
+        setInterval(() => {
+          try {
+            refreshAllViewsFromStorage();
+          } catch (err) {}
+        }, 2000);
+      }
+
+      function initViewer() {
+        try {
+          loadStateFromStorage();
+          const savedViewState = restoreViewerViewState();
+          const allowedViews = ['home', 'packages', 'chatrooms', 'support', 'mypage'];
+          if (savedViewState) {
+            if (typeof savedViewState.selectedCategory === 'string' && savedViewState.selectedCategory) {
+              state.selectedCategory = savedViewState.selectedCategory;
+            }
+            if (savedViewState.selectedStreamId) {
+              state.selectedStreamId = savedViewState.selectedStreamId;
+            }
+            if (savedViewState.selectedRoomId && state.chatRooms.some((r) => String(r.id) === String(savedViewState.selectedRoomId))) {
+              state.selectedRoomId = savedViewState.selectedRoomId;
+            }
+          }
+          bindEvents();
+          setupRealtimeListeners();
+          renderHeaderAndDrawer();
+          const targetView = savedViewState && allowedViews.includes(savedViewState.activeView)
+            ? savedViewState.activeView
+            : 'home';
+          switchView(targetView);
+          connectCloudRealtime();
+          document.addEventListener('visibilitychange', () => {
+            if (!document.hidden) pullCloudSnapshotOnce();
+          });
+          window.addEventListener('focus', () => {
+            pullCloudSnapshotOnce();
+          });
+        } catch (err) {
+          console.error('Viewer init error:', err);
+        }
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initViewer);
+      } else {
+        initViewer();
+      }
+    })();
+  </script>
+</body>
+</html>
